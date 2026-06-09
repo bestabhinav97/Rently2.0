@@ -1,0 +1,22 @@
+@import url("https://fonts.googleapis.com/css2?family=Allura&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
+
+:root {
+  --secondory-family: "Roboto";
+  --color-primary: #0ea5e9; /* Vibrant cyan-blue */
+  --color-primary-light: #7dd3fc; /* Light blue */
+  --color-primary-dark: #0369a1; /* Deep blue */
+
+  /* Secondary Colors (Complementary) */
+  --color-secondary: #10b981; /* Emerald green */
+  --color-secondary-light: #34d399; /* Light green */
+  --color-secondary-dark: #059669;
+}
+
+* {
+  margin: 0;
+  border: 0;
+}
+
+body {
+  background-color: #fafafa;
+}

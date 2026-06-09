@@ -1,0 +1,141 @@
+/* ─────────────────────────────────────────
+   livingWith.css  —  shared design system
+   ───────────────────────────────────────── */
+
+.livingWithContainer {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  width: 100%;
+  max-width: 560px;
+  margin: 20px auto;
+  font-family:
+    "Inter",
+    -apple-system,
+    system-ui,
+    sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.livingWithContainer h3 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+/* ── Add input + button ── */
+.livingWithInputGroup {
+  display: flex;
+  gap: 8px;
+}
+
+.livingWithInputGroup input {
+  flex: 1;
+  font-size: 13px;
+  font-family: inherit;
+  padding: 7px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0f172a;
+  outline: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.livingWithInputGroup input::placeholder {
+  color: #cbd5e1;
+}
+
+.livingWithInputGroup input:focus {
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12);
+}
+
+.livingWithInputGroup button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  background: #0ea5e9;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.livingWithInputGroup button:hover {
+  background: #0284c7;
+}
+
+/* ── Members list ── */
+.livingWithList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── Member row card ── */
+.livingWithItem {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  transition: border-color 0.15s ease;
+}
+
+.livingWithItem:hover {
+  border-color: #cbd5e1;
+}
+
+/* ── Member header: name + remove ── */
+.memberHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.memberHeader h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: #0f172a;
+}
+
+.memberHeader button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #cbd5e1;
+  font-size: 18px;
+  line-height: 1;
+  padding: 2px;
+  transition: color 0.15s ease;
+}
+
+.memberHeader button:hover {
+  color: #ef4444;
+}
+
+/* ── Empty state ── */
+.livingWithEmpty {
+  font-size: 13px;
+  color: #cbd5e1;
+  font-style: italic;
+  text-align: center;
+  padding: 18px;
+  border: 1px dashed #e2e8f0;
+  border-radius: 8px;
+}

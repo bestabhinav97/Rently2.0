@@ -1,0 +1,126 @@
+@import url("https://fonts.googleapis.com/css2?family=Allura&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
+
+/* ── React Toastify Overrides ──────────────────────── */
+:root {
+  --toastify-color-light: #ffffff;
+  --toastify-color-dark: #0f172a;
+
+  --toastify-color-success: #059669;
+  --toastify-color-error: #dc2626;
+  --toastify-color-warning: #ea580c;
+  --toastify-color-info: #4f46e5;
+
+  --toastify-toast-min-height: 52px;
+  --toastify-toast-bd-radius: 16px; /* matches --radius-md */
+  --toastify-font-family: "DM Sans", "Segoe UI", sans-serif;
+  --toastify-z-index: 9999;
+
+  --toastify-text-color-light: #0f172a; /* --color-text-primary */
+  --toastify-text-color-dark: #f8fafc;
+}
+
+/* Container positioning */
+.Toastify__toast-container {
+  padding: 0;
+  width: 340px;
+}
+
+/* Base toast card */
+.Toastify__toast {
+  box-shadow:
+    0 8px 24px rgba(15, 23, 42, 0.1),
+    0 2px 8px rgba(15, 23, 42, 0.06);
+  border: 1px solid var(--color-border);
+  padding: 14px 16px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* Colored left accent bar */
+.Toastify__toast--success {
+  border-left: 4px solid #059669;
+}
+.Toastify__toast--error {
+  border-left: 4px solid #dc2626;
+}
+.Toastify__toast--warning {
+  border-left: 4px solid #ea580c;
+}
+.Toastify__toast--info {
+  border-left: 4px solid #4f46e5;
+}
+
+/* Progress bar */
+.Toastify__progress-bar--success {
+  background: #059669;
+}
+.Toastify__progress-bar--error {
+  background: #dc2626;
+}
+.Toastify__progress-bar--warning {
+  background: #ea580c;
+}
+.Toastify__progress-bar--info {
+  background: var(--gradient-accent);
+}
+
+/* Close button */
+.Toastify__close-button {
+  color: var(--color-text-muted);
+  opacity: 1;
+  align-self: center;
+}
+
+.Toastify__close-button:hover {
+  color: var(--color-text-primary);
+}
+:root {
+  --secondory-family: "Roboto";
+  --color-primary: #0ea5e9; /* Vibrant cyan-blue */
+  --color-primary-light: #7dd3fc; /* Light blue */
+  --color-primary-dark: #0369a1; /* Deep blue */
+
+  /* Secondary Colors (Complementary) */
+  --color-secondary: #10b981; /* Emerald green */
+  --color-secondary-light: #34d399; /* Light green */
+  --color-secondary-dark: #059669;
+}
+
+* {
+  margin: 0;
+  border: 0;
+}
+
+body {
+  /* background-color: #fafafa; */
+  background-color: white;
+}
+/* GLOBAL RESET (important) */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* MAIN SIDEBAR */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+
+  width: 220px;
+  height: 100vh;
+
+  padding: 32px 16px;
+  background: #fff;
+
+  border-right: 1px solid #e2e8f0;
+
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.08);
+  z-index: 1000;
+
+  display: flex;
+  flex-direction: column;
+}

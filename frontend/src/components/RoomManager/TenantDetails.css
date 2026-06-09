@@ -1,0 +1,156 @@
+/* ─────────────────────────────────────────
+   TenantDetails.css  —  shared design system
+   ───────────────────────────────────────── */
+
+.tenantDetailsContainer {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  width: 100%;
+  max-width: 560px;
+  margin: 20px auto;
+  font-family:
+    "Inter",
+    -apple-system,
+    system-ui,
+    sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tenantDetailsContainer h3 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+/* ── Inner wrapper ── */
+.tenantDetailsInnerDiv {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tentantDetailsList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── Tenant card ── */
+.tenantCard {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ── Card header: name + badge ── */
+.tenantHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tenantHeader h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+/* ── Status badge ── */
+.statusBadge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: #dcfce7;
+  color: #166534;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ── Info rows ── */
+.tenantInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tenantInfo p {
+  margin: 0;
+  font-size: 13px;
+  color: #334155;
+  display: flex;
+  justify-content: space-between;
+}
+
+.tenantInfo strong {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+/* ── Empty state ── */
+.emptyText {
+  font-size: 13px;
+  color: #cbd5e1;
+  font-style: italic;
+  text-align: center;
+  padding: 18px;
+  border: 1px dashed #e2e8f0;
+  border-radius: 8px;
+}
+
+/* ── Action buttons row ── */
+.tenantActionButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.tenantActionButtons button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.primaryBtn {
+  background: #0ea5e9;
+  color: #ffffff;
+  border: none;
+}
+
+.primaryBtn:hover {
+  background: #0284c7;
+}
+
+.dangerBtn {
+  background: #ffffff;
+  border: 1px solid #fca5a5;
+  color: #dc2626;
+}
+
+.dangerBtn:hover {
+  background: #fee2e2;
+}

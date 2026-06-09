@@ -1,0 +1,56 @@
+/* ── page wrapper ── */
+.room-manager-page {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+  padding-left: calc(120px + 1.5rem);
+  font-family: inherit;
+}
+
+/* ── action bar at the bottom ── */
+.room-manager-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 0.5px solid var(--color-border-tertiary, rgba(0, 0, 0, 0.12));
+}
+
+.room-action-btn {
+  flex: 1;
+  padding: 11px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  transition:
+    opacity 0.15s,
+    background 0.15s;
+  text-transform: capitalize;
+  letter-spacing: 0.01em;
+}
+
+.track-rent-btn {
+  background: #0ea5e9;
+  color: #fff;
+}
+
+.track-rent-btn:hover {
+  opacity: 0.85;
+}
+
+.delete-room-btn {
+  background: transparent;
+  color: #dc2626;
+  border: 0.5px solid #fca5a5;
+}
+
+.delete-room-btn:hover {
+  background: #fef2f2;
+}

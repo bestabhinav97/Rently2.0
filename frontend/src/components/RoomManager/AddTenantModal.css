@@ -1,0 +1,148 @@
+/* =========================
+   MODAL OVERLAY
+   (Applied to the parent div in your component)
+   ========================= */
+.add-tenant-modal-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  font-family: var(--secondory-family, sans-serif);
+}
+
+/* =========================
+   MODAL CONTAINER
+   ========================= */
+.add-tenant-container {
+  background: white;
+  width: 450px; /* Slightly wider for the date input */
+  max-width: 90%;
+  padding: 32px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+/* =========================
+   MODAL HEADER
+   ========================= */
+.addTenantModalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.addTenantModalHeader p {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-primary-dark, #1e293b);
+  margin: 0;
+}
+
+.addTenantModalHeader button {
+  font-size: 1.5rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #888;
+  transition: color 0.2s ease;
+  line-height: 1;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.addTenantModalHeader button:hover {
+  color: var(--color-primary, #0ea5e9);
+}
+
+/* =========================
+   FORM BODY & INPUTS
+   ========================= */
+.addTenantModalBody {
+  margin-right: 20px;
+}
+.addTenantModalBody form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.addTenantModalBody label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #333;
+}
+
+.addTenantModalBody input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 2px solid #ccc;
+  font-size: 0.95rem;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+  font-family: inherit;
+}
+
+.addTenantModalBody input:focus {
+  border-color: var(--color-primary, #0ea5e9);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.25);
+}
+
+/* ERROR MESSAGES */
+.tenantFirstNameError,
+.tenantLastNameError,
+.tenantEmailError,
+.tenantPhoneNumberError,
+.tenantDOBError {
+  color: #ef4444;
+  font-size: 0.75rem;
+  margin-top: 4px;
+  min-height: 1rem; /* Prevents layout jump when error appears */
+}
+
+/* =========================
+   SUBMIT BUTTON
+   ========================= */
+.addTenantModalBody button[type="submit"] {
+  margin-top: 8px;
+  padding: 14px;
+  border-radius: 10px;
+  border: none;
+  background-color: var(--color-primary, #0ea5e9);
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.addTenantModalBody button[type="submit"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+}
+
+.addTenantModalBody button[type="submit"]:active {
+  transform: translateY(0);
+}

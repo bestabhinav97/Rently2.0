@@ -1,0 +1,13 @@
+/* ============================================================
+   EDIT HOUSE MODAL — SHELL
+   Wraps HouseImages + EditHouseDetails + EditRoom as one
+   cohesive panel. No backgrounds/shadows on the outer div —
+   the parent modal/drawer provides the surface.
+============================================================ */
+
+.edit-house-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  font-family: "DM Sans", system-ui, sans-serif;
+}
