@@ -2,7 +2,8 @@
   min-height: 100vh;
 }
 
-.mainContent {
+.mainContent,
+.client-layout {
   margin-left: 220px; /* matches sidebar width */
   min-height: 100vh;
   width: calc(100% - 220px);

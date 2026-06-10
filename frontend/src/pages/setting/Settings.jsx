@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import userApi from "../../api/userApi";
 import "./Settings.css";
 import { useNavigate } from "react-router-dom";
-
+import { useContext } from "react";
+import AuthContext from "../../context/AuthContext/AuthContext";
 /* ── Icons ── */
 const Icon = ({ d, size = 18 }) => (
   <svg
@@ -381,7 +382,8 @@ function SecuritySection({ userData }) {
 /* ══════════════════════════════
    MAIN SETTINGS PAGE
 ══════════════════════════════ */
-function Settings({ userData, setUserData }) {
+function Settings() {
+  const { userData, setUserData } = useContext(AuthContext);
   const [active, setActive] = useState("profile");
   const navigate = useNavigate();
 

@@ -13,6 +13,7 @@ const houseRotue = require("./route/houseRoute");
 const userRoute = require("./route/userRoute");
 const tenantRoute = require("./route/tenantRoute");
 const rentRoute = require("./route/rentRoute");
+const tenantPortalRouter = require("./route/tenantPortalRoute");
 
 // INITIALZE APP
 const app = express();
@@ -40,6 +41,7 @@ app.use("/house", houseRotue);
 app.use("/users", userRoute);
 app.use("/tenant", tenantRoute);
 app.use("/rent", rentRoute);
+app.use("/portal", tenantPortalRouter);
 
 // INITIALIZE APP
 app.use(errorHandler);

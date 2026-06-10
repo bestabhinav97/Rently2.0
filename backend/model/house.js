@@ -2,7 +2,7 @@ const { default: mongoose } = require("mongoose");
 const mongo = require("mongoose");
 
 let houseModal = new mongoose.Schema({
-  userId: {
+  landlordId: {
     type: mongo.Schema.Types.ObjectId,
     ref: "user",
     required: true,

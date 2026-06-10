@@ -1,12 +1,64 @@
 const User = require("../model/user.js");
 const jwt = require("jsonwebtoken");
+const Tenant = require("../model/tenant.js");
 
 // REGISTER
 module.exports.registerPost = async (req, res, next) => {
-  const { firstName, lastName, email, password } = req.body;
+  const { firstName, lastName, email, password, inviteCode } = req.body;
+  console.log(inviteCode, email);
 
   try {
-    const user = await User.create({ firstName, lastName, email, password });
+    // 1. check existing user
+    const existingUser = await User.findOne({ email });
+
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: "User already exists",
+      });
+    }
+
+    let tenant = null;
+
+    // 2. validate invite FIRST (important change)
+    if (inviteCode) {
+      tenant = await Tenant.findOne({ inviteToken: inviteCode });
+
+      if (!tenant) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid invite code",
+        });
+      }
+
+      if (tenant.tenantUserId) {
+        return res.status(400).json({
+          success: false,
+          message: "Tenant already registered",
+        });
+      }
+    }
+
+    // 3. create user only after validation passes
+    const user = await User.create({
+      firstName,
+      lastName,
+      email,
+      password,
+    });
+
+    let role = "landlord";
+
+    // 4. link tenant if valid
+    if (tenant) {
+      tenant.tenantUserId = user._id;
+      await tenant.save();
+
+      role = "tenant";
+    }
+
+    user.role = role;
+    await user.save();
 
     return res.status(200).json({
       success: true,
@@ -15,20 +67,25 @@ module.exports.registerPost = async (req, res, next) => {
   } catch (error) {
     console.log(error);
 
-    // duplicate key error (MongoDB)
     if (error.code === 11000) {
       error.statusCode = 400;
       error.message = "User already exists";
     }
 
-    return next(error); // 👈 send to global error handler
+    return next(error);
   }
 };
 
 const maxAge = 3 * 24 * 60 * 60 * 1000; // ms for cookie
 
-const createToken = (id) => {
-  return jwt.sign({ _id: id }, "jwttoken", { expiresIn: "3d" }); // string for jwt
+const createToken = (resultUser) => {
+  return jwt.sign(
+    {
+      user: resultUser, // optional
+    },
+    "jwttoken",
+    { expiresIn: "7d" },
+  ); // string for jwt
 };
 
 // LOGIN
@@ -44,7 +101,7 @@ module.exports.loginPost = async (req, res, next) => {
       return next(err);
     }
 
-    const token = createToken(resultUser._id);
+    const token = createToken(resultUser);
 
     res.cookie("login", token, {
       maxAge,
@@ -73,10 +130,11 @@ module.exports.authCheck = async (req, res, next) => {
     }
 
     const decoded = jwt.verify(reqToken, "jwttoken");
+    console.log("DECODED", decoded);
 
     return res.status(200).json({
       success: true,
-      userId: decoded._id,
+      user: decoded,
     });
   } catch (error) {
     error.statusCode = 401;

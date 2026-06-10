@@ -1,0 +1,88 @@
+📄 Rently Internal Documentation
+🔐 Tenant Ownership Security Fix (Critical Design Update)
+🧠 Problem Identified
+
+During development of rent and tenant management features, we discovered a critical security flaw in how tenant-related data was accessed.
+
+Originally, the system retrieved tenants using only:
+
+Tenant.findById(tenantId)
+
+This meant no verification was done to ensure the tenant belongs to the logged-in landlord.
+
+🚨 Security Risk (What could go wrong)
+
+Without ownership validation:
+
+A landlord could access another landlord’s tenants
+Rent records could be generated for unauthorized tenants
+Payment and financial data could be modified cross-account
+Data isolation between landlords would be broken
+Example Scenario
+Landlord A owns Tenant T1
+Landlord B sends request using tenantId = T1
+System incorrectly processes request
+Landlord B modifies Landlord A’s tenant data
+
+This is a multi-tenant data isolation breach.
+
+🔍 Root Cause
+
+The system trusted frontend-provided IDs without verifying ownership:
+
+Tenant.findById(tenantId);
+
+This does not enforce:
+
+landlord ownership
+access control
+tenant isolation
+✅ Solution Implemented
+
+We introduced server-side ownership enforcement using landlordId.
+
+Now every tenant query must include:
+
+{
+  _id: tenantId,
+  landlordId: req.userId
+}
+
+This ensures:
+
+A landlord can ONLY access tenants they own.
+
+🔐 Secure Pattern (Standardized Rule)
+
+All tenant-related queries MUST follow this rule:
+
+const tenant = await Tenant.findOne({
+  _id: tenantId,
+  landlordId: req.userId,
+});
+
+If no tenant is found:
+
+Either tenant does not exist
+OR tenant does not belong to this landlord
+
+
+======================================================================
+
+= OPTED FOR A WEAKER SEQUIRTY MODEL WHEN SIGNINING IN AS TENANT, SHARED SECRET INVITE SYSTEM
+
+=========================================================================
+Bug Documentation: Authentication Session Loss on Page Refresh
+1. Problem Statement
+After a user successfully logged in, the application routed correctly to the dashboard (/). However, performing a page refresh caused all user-specific UI data (e.g., userData.firstName) to disappear, rendering empty spaces where user profiles should be, despite the user remaining on a protected route.
+
+2. Root Cause Analysis
+The issue was caused by an asynchronous data-structure mismatch between the login phase and the session persistence check phase across the React Context.
+
+Volatile React State: Upon a page refresh, the browser wipes its memory. The global userData context state defaults back to null.
+
+Backend Mismatch (Bad Naming Convention): * The auth.login() endpoint returned the user data nested inside an object property called data (res.data).
+
+The auth.authCheck() endpoint (which validates the session on page refresh) returned the user data nested inside an object property called user (res.user).
+
+The Breakage: While both endpoints fetched valid data, the frontend was storing two completely different JSON object shapes into the userData context state depending on whether the user just logged in or had refreshed the page. This caused UI properties like userData.firstName to resolve to undefined after a refresh.

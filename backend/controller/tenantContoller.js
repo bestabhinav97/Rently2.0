@@ -2,10 +2,22 @@ const Tenant = require("../model/tenant.js");
 const Room = require("../model/room.js");
 const House = require("../model/house.js");
 const Mongoose = require("mongoose");
+const Crypto = require("crypto");
 
+const generateInviteCode = () => {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  let code = "";
+
+  for (let i = 0; i < 6; i++) {
+    const index = Crypto.randomInt(0, chars.length);
+    code += chars[index];
+  }
+
+  return code;
+};
 module.exports.createTenant = async (req, res, next) => {
-  const userId = req.userId;
-  // Destructure variables (renaming _id to roomId for readability)
+  const landlordId = req.userId;
+
   const {
     firstName,
     lastName,
@@ -17,7 +29,6 @@ module.exports.createTenant = async (req, res, next) => {
     moveInDate,
   } = req.body;
 
-  // 1. Basic input validation check
   if (!roomId || !houseId) {
     return res.status(400).json({
       success: false,
@@ -26,7 +37,16 @@ module.exports.createTenant = async (req, res, next) => {
   }
 
   try {
-    // 2. Create the tenant attached to the landlord's userId
+    // ✅ generate unique invite token
+    let token;
+    let exists;
+
+    do {
+      token = generateInviteCode();
+      exists = await Tenant.findOne({ inviteToken: token });
+    } while (exists);
+
+    // ✅ create tenant
     const newTenant = await Tenant.create({
       firstName,
       lastName,
@@ -36,12 +56,13 @@ module.exports.createTenant = async (req, res, next) => {
       moveInDate,
       houseId: new Mongoose.Types.ObjectId(houseId),
       roomId: new Mongoose.Types.ObjectId(roomId),
-      userId: new Mongoose.Types.ObjectId(userId),
+      landlordId: new Mongoose.Types.ObjectId(landlordId),
+      inviteToken: token,
     });
 
-    // 3. Update the room status (Make sure landlord owns this room too if possible)
-    const updatedRoom = await Room.findOneAndUpdate(
-      { _id: roomId },
+    // ✅ update room
+    const room = await Room.findByIdAndUpdate(
+      roomId,
       {
         tenantId: newTenant._id,
         roomStatus: "occupied",
@@ -49,7 +70,10 @@ module.exports.createTenant = async (req, res, next) => {
       { new: true },
     );
 
-    return res.status(201).json({ success: true, data: newTenant });
+    return res.status(201).json({
+      success: true,
+      data: newTenant,
+    });
   } catch (error) {
     next(error);
   }
@@ -57,23 +81,21 @@ module.exports.createTenant = async (req, res, next) => {
 
 module.exports.deleteTenant = async (req, res, next) => {
   const { tenantId } = req.params;
-  const userId = req.userId; // Extracted from your auth middleware
+  const landlordId = req.userId;
 
-  // Prevent Mongoose casting errors from breaking the app
-  // Note: Changed 'Mongoose' to lowercase 'mongo' or 'mongoose' depending on your file's import
   const mongoose = require("mongoose");
+
   if (!mongoose.Types.ObjectId.isValid(tenantId)) {
-    return res
-      .status(400)
-      .json({ success: false, message: "Invalid Tenant ID format." });
+    return res.status(400).json({
+      success: false,
+      message: "Invalid Tenant ID format.",
+    });
   }
 
   try {
-    // SECURITY FIX: Only delete if the tenant's userId matches the logged-in user's ID
-    // Using findOneAndDelete perfectly fires off our Tenant pre-hook!
     const deletedTenant = await Tenant.findOneAndDelete({
       _id: tenantId,
-      userId: userId,
+      landlordId: landlordId,
     });
 
     if (!deletedTenant) {
@@ -84,15 +106,12 @@ module.exports.deleteTenant = async (req, res, next) => {
       });
     }
 
-    // NOTE: The room state fix and rent payment deletions are now handled
-    // completely automatically by the Tenant pre-hook model middleware!
-
     return res.status(200).json({
       success: true,
       message: "Tenant removed, room is now vacant, and rent records cleared.",
     });
   } catch (error) {
-    next(error); // Forward to global Express error middleware
+    next(error);
   }
 };
 
@@ -210,11 +229,11 @@ module.exports.removeLivingWith = async (req, res) => {
 };
 
 module.exports.getAllTenants = async (req, res) => {
-  const userId = req.userId;
+  const landlordId = req.userId;
 
   try {
     const tenants = await Tenant.find({
-      userId: new Mongoose.Types.ObjectId(userId),
+      landlordId: new Mongoose.Types.ObjectId(landlordId),
     })
       .populate("houseId", "name address")
       .populate("roomId", "roomNumber roomRent");

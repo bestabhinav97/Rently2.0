@@ -1,10 +1,16 @@
 const mongo = require("mongoose");
 
 const tenantSchema = new mongo.Schema({
-  userId: {
+  landlordId: {
     type: mongo.Schema.Types.ObjectId,
     ref: "users",
-    required: [true, "INVALID USER ID"],
+    required: [true, "INVALID LANDLORD ID"],
+  },
+
+  tenantUserId: {
+    type: mongo.Schema.Types.ObjectId,
+    ref: "users",
+    default: null,
   },
 
   houseId: {
@@ -49,6 +55,11 @@ const tenantSchema = new mongo.Schema({
   livingWith: {
     type: [String], // array of names (or you can use ObjectIds, see below)
     default: [], // no value by default
+  },
+  inviteToken: {
+    type: String,
+    required: true,
+    unique: true,
   },
 });
 

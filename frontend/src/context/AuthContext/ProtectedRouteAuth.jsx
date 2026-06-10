@@ -4,10 +4,10 @@ import AuthContext from "./AuthContext";
 import auth from "../../api/auth";
 
 function ProtectedRouteAuth({ children }) {
-  const { user } = useContext(AuthContext);
-  if (!user) return <Navigate to="/login" />;
+  const { userData, setUserData } = useContext(AuthContext);
+  if (!userData) return <Navigate to="/login" />;
 
-  if (user) {
+  if (userData) {
     return children;
   }
 }

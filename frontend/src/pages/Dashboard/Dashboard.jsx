@@ -5,10 +5,13 @@ import tenantApi from "../../api/tenantApi";
 import rentApi from "../../api/rentApi";
 import { formatCurrency } from "../../utils/currency";
 import { useAppSettings } from "../../context/AppSettingContext/AppSettingsContext";
+import { useContext } from "react";
+import AuthContext from "../../context/AuthContext/AuthContext";
 
 import { toast } from "react-toastify";
 
-function Dashboard({ userData }) {
+function Dashboard() {
+  const { userData, setuserData } = useContext(AuthContext);
   const [houses, setHouses] = useState([]);
   const [tenants, setTenants] = useState([]);
   const [rooms, setRooms] = useState([]);

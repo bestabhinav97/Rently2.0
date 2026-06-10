@@ -5,3 +5,9 @@
   font-family: "Quicksand", sans-serif;
   gap: 0;
 }
+
+@media (max-width: 900px) {
+  .register-div {
+    grid-template-columns: 1fr;
+  }
+}

@@ -15,8 +15,6 @@ function LoginForm(props) {
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
-  const { setUser } = useContext(AuthContext);
-
   const navigate = useNavigate();
 
   async function handleSubmit(e) {
@@ -34,7 +32,6 @@ function LoginForm(props) {
         toast.success("LOGGED IN SUCCESSFULLY");
         console.log(res.data);
         setUserData(res.data);
-        setUser(res.data);
         navigate("/");
       } else {
         console.log("Form Error:", res.message);

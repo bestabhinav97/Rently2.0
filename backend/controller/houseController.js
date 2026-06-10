@@ -5,30 +5,20 @@ const Tenant = require("../model/tenant.js");
 const path = require("path");
 const fs = require("fs");
 
-// HOUSES SECTION
+// =========================
+// HOUSES SECTION (SECURE)
+// =========================
 
 module.exports.addHouse = async (req, res, next) => {
   try {
     const { houseName, houseAddress, houseType } = req.body;
 
-    if (!houseName) {
-      const error = new Error("HOUSE NAME IS REQUIRED");
-      error.status = 400;
-      return next(error);
-    }
-    if (!houseAddress) {
-      const error = new Error("HOUSE ADDRESS IS REQUIRED");
-      error.status = 400;
-      return next(error);
-    }
-    if (!houseType) {
-      const error = new Error("HOUSE TYPE IS REQUIRED");
-      error.status = 400;
-      return next(error);
-    }
+    if (!houseName) return next(new Error("HOUSE NAME IS REQUIRED"));
+    if (!houseAddress) return next(new Error("HOUSE ADDRESS IS REQUIRED"));
+    if (!houseType) return next(new Error("HOUSE TYPE IS REQUIRED"));
 
     const house = await House.create({
-      userId: req.userId,
+      landlordId: req.userId,
       name: houseName,
       address: houseAddress,
       type: houseType,
@@ -41,24 +31,28 @@ module.exports.addHouse = async (req, res, next) => {
 };
 
 module.exports.getHouse = async (req, res, next) => {
-  const userId = req.userId;
-  try {
-    const houses = await House.find({ userId });
+  const landlordId = req.userId;
 
-    // Get room count for each house
+  try {
+    const houses = await House.find({ landlordId });
+
     const housesWithRoomCount = await Promise.all(
       houses.map(async (house) => {
         const roomCount = await Room.countDocuments({ houseId: house._id });
         const tenantCount = await Tenant.countDocuments({ houseId: house._id });
+
         return {
           ...house.toObject(),
           rooms: roomCount,
-          tenantCount: tenantCount,
+          tenantCount,
         };
       }),
     );
 
-    return res.status(200).json({ success: true, data: housesWithRoomCount });
+    return res.status(200).json({
+      success: true,
+      data: housesWithRoomCount,
+    });
   } catch (error) {
     next(error);
   }
@@ -66,17 +60,19 @@ module.exports.getHouse = async (req, res, next) => {
 
 module.exports.deleteHouse = async (req, res, next) => {
   const { id: houseId } = req.params;
+  const landlordId = req.userId;
 
   try {
-    // 1. Change this to findByIdAndDelete so it triggers our pre-hook!
-    // The pre-hook will automatically handle deleting Rooms, Tenants, and Payments.
-    const deletedHouse = await House.findByIdAndDelete(houseId);
+    const deletedHouse = await House.findOneAndDelete({
+      _id: houseId,
+      landlordId,
+    });
 
-    // 2. Check if a house was actually found and deleted
     if (!deletedHouse) {
-      const error = new Error("House not found or not authorized");
-      error.status = 404;
-      return next(error);
+      return res.status(404).json({
+        success: false,
+        message: "House not found or not authorized",
+      });
     }
 
     return res.status(200).json({
@@ -89,20 +85,21 @@ module.exports.deleteHouse = async (req, res, next) => {
 };
 
 module.exports.updateHouse = async (req, res, next) => {
-  const userId = req.userId;
+  const landlordId = req.userId;
   const { id: houseId } = req.params;
 
   try {
     const house = await House.findOneAndUpdate(
-      { _id: houseId, userId },
+      { _id: houseId, landlordId },
       { $set: req.body },
       { new: true },
     );
 
     if (!house) {
-      const error = new Error("HOUSE DOESN'T EXIST");
-      error.status = 404;
-      return next(error);
+      return res.status(404).json({
+        success: false,
+        message: "HOUSE DOESN'T EXIST",
+      });
     }
 
     return res.status(200).json({ success: true, data: house });
@@ -111,32 +108,39 @@ module.exports.updateHouse = async (req, res, next) => {
   }
 };
 
-// ROOMS SECTION
+// =========================
+// ROOMS SECTION (SECURE)
+// =========================
 
 module.exports.addRoom = async (req, res, next) => {
   try {
     const { houseId } = req.params;
     const { roomNumber, roomRent, roomNotes } = req.body;
 
-    // Validate houseId
     if (!mongoose.Types.ObjectId.isValid(houseId)) {
-      const error = new Error("INVALID HOUSE ID");
-      error.status = 400;
-      return next(error);
+      return next(new Error("INVALID HOUSE ID"));
     }
 
     if (!roomNumber || !roomRent) {
-      const error = new Error("ROOM NUMBER AND RENT ARE REQUIRED");
-      error.status = 400;
-      return next(error);
+      return next(new Error("ROOM NUMBER AND RENT ARE REQUIRED"));
     }
 
-    // Normalize roomNumber
-    const normalizedRoomNumber = roomNumber.trim().toUpperCase();
+    // 🔐 ownership check
+    const house = await House.findOne({
+      _id: houseId,
+      landlordId: req.userId,
+    });
+
+    if (!house) {
+      return res.status(403).json({
+        success: false,
+        message: "Not allowed",
+      });
+    }
 
     const newRoom = await Room.create({
-      houseId: new mongoose.Types.ObjectId(houseId),
-      roomNumber: normalizedRoomNumber,
+      houseId,
+      roomNumber: roomNumber.trim().toUpperCase(),
       roomRent,
       roomNotes,
     });
@@ -146,10 +150,9 @@ module.exports.addRoom = async (req, res, next) => {
       data: newRoom,
     });
   } catch (error) {
-    // Catch duplicate key error from MongoDB
     if (error.code === 11000) {
-      error.message = "ROOM ALREADY EXISTS IN THIS HOUSE";
       error.status = 409;
+      error.message = "ROOM ALREADY EXISTS IN THIS HOUSE";
     }
     next(error);
   }
@@ -159,25 +162,38 @@ module.exports.getRooms = async (req, res, next) => {
   const { houseId } = req.body;
 
   try {
-    const rooms = await Room.find({
-      houseId: new mongoose.Types.ObjectId(houseId),
+    const house = await House.findOne({
+      _id: houseId,
+      landlordId: req.userId,
     });
 
-    if (!rooms || rooms.length === 0) {
-      return res.status(200).json({ success: false, data: "NO ADDED ROOMS" });
+    if (!house) {
+      return res.status(403).json({
+        success: false,
+        message: "Not allowed",
+      });
     }
 
-    return res.status(200).json({ success: true, data: rooms });
+    const rooms = await Room.find({ houseId });
+
+    return res.status(200).json({
+      success: true,
+      data: rooms,
+    });
   } catch (error) {
     next(error);
   }
 };
 
-// controllers/roomController.js
-
-module.exports.getAllRooms = async (req, res) => {
+module.exports.getAllRooms = async (req, res, next) => {
   try {
-    const rooms = await Room.find().populate("houseId"); // adjust populate as needed
+    const houses = await House.find({ landlordId: req.userId });
+
+    const houseIds = houses.map((h) => h._id);
+
+    const rooms = await Room.find({
+      houseId: { $in: houseIds },
+    }).populate("houseId");
 
     res.status(200).json({ success: true, data: rooms });
   } catch (error) {
@@ -187,19 +203,36 @@ module.exports.getAllRooms = async (req, res) => {
 
 module.exports.getRoomInfo = async (req, res, next) => {
   const { houseId, roomId } = req.body;
+
   try {
-    let roomInfo = await Room.findOne({
-      houseId: new mongoose.Types.ObjectId(houseId),
-      _id: new mongoose.Types.ObjectId(roomId),
+    const house = await House.findOne({
+      _id: houseId,
+      landlordId: req.userId,
+    });
+
+    if (!house) {
+      return res.status(403).json({
+        success: false,
+        message: "Not allowed",
+      });
+    }
+
+    const roomInfo = await Room.findOne({
+      _id: roomId,
+      houseId,
     });
 
     if (!roomInfo) {
-      const error = new Error("ROOM CANNOT BE FOUND");
-      error.status = 404; // Changed from 200 to 404 since it's a structural resource error
-      return next(error);
+      return res.status(404).json({
+        success: false,
+        message: "ROOM CANNOT BE FOUND",
+      });
     }
 
-    return res.status(200).json({ success: true, data: roomInfo });
+    return res.status(200).json({
+      success: true,
+      data: roomInfo,
+    });
   } catch (error) {
     next(error);
   }
@@ -207,19 +240,35 @@ module.exports.getRoomInfo = async (req, res, next) => {
 
 module.exports.deleteRoom = async (req, res, next) => {
   const { roomId } = req.params;
-  try {
-    // Change this to findByIdAndDelete to trigger our automatic cleanup hook!
-    const deletedRoom = await Room.findByIdAndDelete(roomId);
 
-    if (!deletedRoom) {
-      const error = new Error("Room not found");
-      error.status = 404;
-      return next(error);
+  try {
+    const room = await Room.findById(roomId);
+
+    if (!room) {
+      return res.status(404).json({
+        success: false,
+        message: "Room not found",
+      });
     }
 
-    return res
-      .status(200)
-      .json({ success: true, data: "ROOM DELETED SUCCESSFULLY" });
+    const house = await House.findOne({
+      _id: room.houseId,
+      landlordId: req.userId,
+    });
+
+    if (!house) {
+      return res.status(403).json({
+        success: false,
+        message: "Not allowed",
+      });
+    }
+
+    await Room.findByIdAndDelete(roomId);
+
+    return res.status(200).json({
+      success: true,
+      data: "ROOM DELETED SUCCESSFULLY",
+    });
   } catch (error) {
     next(error);
   }
@@ -230,31 +279,25 @@ module.exports.updateRoom = async (req, res, next) => {
   const updateDetails = req.body;
 
   try {
-    // Get current room
-    const currentRoom = await Room.findById(roomId);
+    const room = await Room.findById(roomId);
 
-    if (!currentRoom) {
-      const error = new Error("Room not found");
-      error.status = 404;
-      return next(error);
+    if (!room) {
+      return res.status(404).json({
+        success: false,
+        message: "Room not found",
+      });
     }
 
-    // Check room number uniqueness only if it's being changed
-    if (
-      updateDetails.roomNumber &&
-      updateDetails.roomNumber !== currentRoom.roomNumber
-    ) {
-      const existingRoom = await Room.findOne({
-        roomNumber: updateDetails.roomNumber,
-        _id: { $ne: roomId }, // exclude current room
-      });
+    const house = await House.findOne({
+      _id: room.houseId,
+      landlordId: req.userId,
+    });
 
-      if (existingRoom) {
-        return res.status(409).json({
-          success: false,
-          message: `Room number ${updateDetails.roomNumber} already exists`,
-        });
-      }
+    if (!house) {
+      return res.status(403).json({
+        success: false,
+        message: "Not allowed",
+      });
     }
 
     const updatedRoom = await Room.findByIdAndUpdate(roomId, updateDetails, {
@@ -270,16 +313,21 @@ module.exports.updateRoom = async (req, res, next) => {
   }
 };
 
+// =========================
+// IMAGES (SECURE)
+// =========================
+
 module.exports.uploadImages = async (req, res, next) => {
   try {
     const { houseId } = req.params;
 
-    const house = await House.findById(houseId);
+    const house = await House.findOne({
+      _id: houseId,
+      landlordId: req.userId,
+    });
 
     if (!house) {
-      return res.status(404).json({
-        message: "House not found",
-      });
+      return res.status(403).json({ message: "Not allowed" });
     }
 
     const imagePaths = req.files.map((file) => `/uploads/${file.filename}`);
@@ -291,7 +339,6 @@ module.exports.uploadImages = async (req, res, next) => {
     }
 
     house.images.push(...imagePaths);
-
     await house.save();
 
     res.status(200).json({
@@ -308,20 +355,19 @@ module.exports.deleteImage = async (req, res, next) => {
     const { houseId } = req.params;
     const { imagePath } = req.body;
 
-    const house = await House.findById(houseId);
+    const house = await House.findOne({
+      _id: houseId,
+      landlordId: req.userId,
+    });
 
     if (!house) {
-      return res.status(404).json({
-        message: "House not found",
-      });
+      return res.status(403).json({ message: "Not allowed" });
     }
 
     house.images = house.images.filter((img) => img !== imagePath);
-
     await house.save();
 
     const fileName = imagePath.replace("/uploads/", "");
-
     const filePath = path.join(__dirname, "..", "uploads", fileName);
 
     if (fs.existsSync(filePath)) {

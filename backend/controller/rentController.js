@@ -6,13 +6,19 @@ const Mongoose = require("mongoose");
 // Generate 12 months of rent records from move-in date
 module.exports.generateRentRecords = async (req, res) => {
   const { tenantId } = req.body;
+  const landlordId = req.userId;
 
   try {
-    const tenant = await Tenant.findById(tenantId);
+    // 🔐 SECURITY: ensure tenant belongs to landlord
+    const tenant = await Tenant.findOne({
+      _id: tenantId,
+      landlordId: landlordId,
+    });
+
     if (!tenant) {
-      return res.status(404).json({
+      return res.status(403).json({
         success: false,
-        data: "Tenant not found",
+        message: "Not authorized or tenant not found",
       });
     }
 
@@ -27,18 +33,15 @@ module.exports.generateRentRecords = async (req, res) => {
     const moveInDate = new Date(tenant.moveInDate);
     const rentRecords = [];
 
-    // Generate 12 months of rent records
     for (let i = 0; i < 12; i++) {
       const rentMonth = new Date(moveInDate);
       rentMonth.setMonth(rentMonth.getMonth() + i);
 
-      const month = rentMonth.getMonth() + 1; // getMonth() returns 0-11
+      const month = rentMonth.getMonth() + 1;
       const year = rentMonth.getFullYear();
 
-      // Set due date to the 1st of the month
       const dueDate = new Date(year, month - 1, 1);
 
-      // Check if rent record already exists for this month
       const existingRecord = await RentPayment.findOne({
         tenantId: tenant._id,
         month,
@@ -82,22 +85,28 @@ module.exports.generateRentRecords = async (req, res) => {
   }
 };
 
-// Get all rent records for a tenant
+// Get all rent records for a tenant (SECURE)
 module.exports.getTenantRentRecords = async (req, res) => {
   const { tenantId } = req.params;
+  const landlordId = req.userId;
 
   try {
+    const tenant = await Tenant.findOne({
+      _id: tenantId,
+      landlordId: landlordId,
+    });
+
+    if (!tenant) {
+      return res.status(403).json({
+        success: false,
+        message: "Not authorized",
+      });
+    }
+
     const rentRecords = await RentPayment.find({ tenantId }).sort({
       year: -1,
       month: -1,
     });
-
-    if (!rentRecords) {
-      return res.status(404).json({
-        success: false,
-        data: "No rent records found",
-      });
-    }
 
     return res.status(200).json({
       success: true,
@@ -112,22 +121,15 @@ module.exports.getTenantRentRecords = async (req, res) => {
   }
 };
 
-// Update rent payment status
+// Update rent payment status (SECURE)
 module.exports.updateRentPaymentStatus = async (req, res) => {
   const { rentPaymentId } = req.params;
+  const landlordId = req.userId;
   const { status, amountPaid, paidDate, notes } = req.body;
 
   try {
-    const rentPayment = await RentPayment.findByIdAndUpdate(
-      rentPaymentId,
-      {
-        status,
-        amountPaid,
-        paidDate,
-        notes,
-      },
-      { new: true },
-    );
+    const rentPayment =
+      await RentPayment.findById(rentPaymentId).populate("tenantId");
 
     if (!rentPayment) {
       return res.status(404).json({
@@ -135,6 +137,21 @@ module.exports.updateRentPaymentStatus = async (req, res) => {
         data: "Rent payment record not found",
       });
     }
+
+    // 🔐 SECURITY CHECK
+    if (rentPayment.tenantId.landlordId.toString() !== landlordId.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: "Not authorized",
+      });
+    }
+
+    rentPayment.status = status;
+    rentPayment.amountPaid = amountPaid;
+    rentPayment.paidDate = paidDate;
+    rentPayment.notes = notes;
+
+    await rentPayment.save();
 
     return res.status(200).json({
       success: true,
@@ -149,10 +166,11 @@ module.exports.updateRentPaymentStatus = async (req, res) => {
   }
 };
 
-// Send reminder (email/phone)
+// Send reminder (SECURE)
 module.exports.sendReminder = async (req, res) => {
   const { rentPaymentId } = req.params;
-  const { method } = req.body; // "email" or "phone"
+  const landlordId = req.userId;
+  const { method } = req.body;
 
   try {
     const rentPayment =
@@ -165,15 +183,22 @@ module.exports.sendReminder = async (req, res) => {
       });
     }
 
+    // 🔐 SECURITY CHECK
+    if (rentPayment.tenantId.landlordId.toString() !== landlordId.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: "Not authorized",
+      });
+    }
+
     const tenant = rentPayment.tenantId;
+
     const monthName = new Date(
       rentPayment.year,
       rentPayment.month - 1,
     ).toLocaleString("default", { month: "long" });
-    const reminderMessage = `Dear ${tenant.firstName}, this is a reminder that your rent of $${rentPayment.rentAmount} for ${monthName} ${rentPayment.year} is due.`;
 
-    // TODO: Integrate with email service (Nodemailer, SendGrid, etc.)
-    // TODO: Integrate with SMS service (Twilio, etc.)
+    const reminderMessage = `Dear ${tenant.firstName}, this is a reminder that your rent of $${rentPayment.rentAmount} for ${monthName} ${rentPayment.year} is due.`;
 
     console.log(`Sending ${method} reminder:`, {
       method,
@@ -195,45 +220,58 @@ module.exports.sendReminder = async (req, res) => {
   }
 };
 
-// controllers/rentController.js
-
+// Get all rent records (SECURE)
 module.exports.getAllRentRecords = async (req, res) => {
+  const landlordId = req.userId;
+
   try {
-    const records = await RentPayment.find()
+    const tenants = await Tenant.find({ landlordId });
+    const tenantIds = tenants.map((t) => t._id);
+
+    const records = await RentPayment.find({
+      tenantId: { $in: tenantIds },
+    })
       .populate("tenantId", "firstName lastName")
       .populate("roomId", "roomNumber")
       .populate("houseId", "name");
 
     res.status(200).json({ success: true, data: records });
   } catch (error) {
-    res
-      .status(500)
-      .json({ success: false, message: "Failed to fetch rent records" });
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch rent records",
+    });
   }
 };
 
-// Get rent statistics for a house or tenant
+// Get rent statistics (SECURE)
 module.exports.getRentStatistics = async (req, res) => {
   const { tenantId, houseId } = req.params;
+  const landlordId = req.userId;
 
   try {
-    let filter = {};
-    if (tenantId) filter.tenantId = new Mongoose.Types.ObjectId(tenantId);
-    if (houseId) filter.houseId = new Mongoose.Types.ObjectId(houseId);
+    const tenants = await Tenant.find({ landlordId });
+    const tenantIds = tenants.map((t) => t._id);
+
+    let filter = {
+      tenantId: { $in: tenantIds },
+    };
+
+    if (tenantId) {
+      filter.tenantId = tenantId;
+    }
+
+    if (houseId) {
+      filter.houseId = new Mongoose.Types.ObjectId(houseId);
+    }
 
     const rentRecords = await RentPayment.find(filter);
 
     const statistics = {
-      totalRent: rentRecords.reduce(
-        (sum, record) => sum + record.rentAmount,
-        0,
-      ),
-      totalPaid: rentRecords.reduce(
-        (sum, record) => sum + record.amountPaid,
-        0,
-      ),
+      totalRent: rentRecords.reduce((s, r) => s + r.rentAmount, 0),
+      totalPaid: rentRecords.reduce((s, r) => s + r.amountPaid, 0),
       totalPending: rentRecords.reduce(
-        (sum, record) => sum + (record.rentAmount - record.amountPaid),
+        (s, r) => s + (r.rentAmount - r.amountPaid),
         0,
       ),
       paidCount: rentRecords.filter((r) => r.status === "paid").length,

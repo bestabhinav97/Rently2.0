@@ -24,12 +24,18 @@ const login = async (loginDetails) => {
 // REGISTER
 const registerNew = async (userData) => {
   try {
-    const { firstName, lastName, email, password } = userData;
+    const { firstName, lastName, email, password, inviteCode } = userData;
 
     const res = await fetch("http://localhost:3000/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ firstName, lastName, email, password }),
+      body: JSON.stringify({
+        firstName,
+        lastName,
+        email,
+        password,
+        inviteCode,
+      }),
     });
 
     // Handle server errors

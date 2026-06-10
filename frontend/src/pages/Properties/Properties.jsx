@@ -5,7 +5,7 @@ import Modal from "../../components/global/Modal";
 import { toast } from "react-toastify";
 import HouseList from "../../components/home/HouseList";
 
-function Properties({ userData }) {
+function Properties() {
   const [houses, setHouses] = useState([]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);

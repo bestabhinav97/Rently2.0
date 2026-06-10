@@ -26,6 +26,9 @@ function RegisterForm() {
   const [confirmPasswordError, setConfirmPasswordError] = useState("");
   const [confirmPasswordTouched, setConfirmPasswordTouched] = useState("");
 
+  const [inviteCode, setInviteCode] = useState("");
+  const [inviteCodeError, setInviteCodeError] = useState("");
+
   const [submitButtonState, setSubmitButtonState] = useState(true);
 
   const [successMessage, setSuccessMessage] = useState("");
@@ -148,6 +151,7 @@ function RegisterForm() {
     setEmail("");
     setPassword("");
     setConfirmPassword("");
+    setInviteCode("");
     setFirstNameTouched(false);
     setLastNameTouched(false);
     setEmailTouched(false);
@@ -166,6 +170,7 @@ function RegisterForm() {
       lastName: lastName,
       email: email,
       password: password,
+      inviteCode: inviteCode.trim() || null,
     };
 
     try {
@@ -233,6 +238,7 @@ function RegisterForm() {
           type="text"
           name="email"
           id="email"
+          value={email}
           placeholder="Enter email"
           onChange={(e) => {
             let value = e.target.value;
@@ -249,6 +255,7 @@ function RegisterForm() {
           type="password"
           name="password"
           id="password"
+          value={password}
           placeholder="Enter password"
           onChange={(e) => {
             let value = e.target.value;
@@ -263,6 +270,7 @@ function RegisterForm() {
           type="password"
           name="confirmPassword"
           id="confirmPassword"
+          value={confirmPassword}
           placeholder="Confirm password"
           onChange={(e) => {
             let value = e.target.value;
@@ -273,7 +281,17 @@ function RegisterForm() {
         <p style={{ color: "red", minHeight: "20px" }}>
           {confirmPasswordError}
         </p>
-        <Button type="submit" variant="primary" onClick={handleSubmit}>
+
+        <label htmlFor="inviteCode">Invite Code (optional)</label>
+        <input
+          type="text"
+          id="inviteCode"
+          value={inviteCode}
+          placeholder="Enter invite code if to register as tenant"
+          onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
+        />
+
+        <Button type="submit" variant="primary">
           SUBMIT
         </Button>
 

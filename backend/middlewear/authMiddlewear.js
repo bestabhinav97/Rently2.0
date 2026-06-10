@@ -2,8 +2,6 @@ const jwt = require("jsonwebtoken");
 
 module.exports.requireAuth = (req, res, next) => {
   try {
-    console.log("cookies:", req.cookies);
-    console.log("token:", req.cookies.login);
     const token = req.cookies.login;
 
     if (!token) {
@@ -13,8 +11,9 @@ module.exports.requireAuth = (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, "jwttoken");
+    console.log("DECODED MIDDLEWEAR, ", decoded);
 
-    req.userId = decoded._id;
+    req.userId = decoded.user._id;
     next();
   } catch (error) {
     console.log("JWT error:", error.message);
