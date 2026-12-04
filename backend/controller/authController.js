@@ -1,160 +1,59 @@
-const User = require("../model/user.js");
-const jwt = require("jsonwebtoken");
-const Tenant = require("../model/tenant.js");
+const User = require("../model/user");
+const Tenant = require("../model/tenant");
+const mongoose = require("mongoose");
+const validator = require("validator");
+const { httpError } = require("../utils/errors");
+const { cookieOptions, publicUser, sign } = require("../utils/session");
+const { validPassword, message: passwordMessage } = require("../utils/passwordPolicy");
 
-// REGISTER
 module.exports.registerPost = async (req, res, next) => {
-  const { firstName, lastName, email, password, inviteCode } = req.body;
-  console.log(inviteCode, email);
-
   try {
-    // 1. check existing user
-    const existingUser = await User.findOne({ email });
-
-    if (existingUser) {
-      return res.status(400).json({
-        success: false,
-        message: "User already exists",
+    const { firstName, lastName, email, password, inviteCode } = req.body;
+    if ([firstName, lastName, email, password].some((value) => typeof value !== "string" || !value.trim())) {
+      throw httpError(400, "All fields are required");
+    }
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!validator.isEmail(normalizedEmail)) throw httpError(400, "Enter a valid email");
+    if (!validPassword(password)) {
+      throw httpError(400, passwordMessage);
+    }
+    if (inviteCode != null && typeof inviteCode !== "string") throw httpError(400, "Invalid invite code");
+    let user;
+    await mongoose.connection.transaction(async () => {
+      if (await User.exists({ email: normalizedEmail })) throw httpError(409, "An account with this email already exists");
+      let tenant;
+      if (inviteCode?.trim()) {
+        tenant = await Tenant.findOne({ inviteToken: inviteCode.trim().toUpperCase(), status: { $ne: "moved-out" } });
+        if (!tenant || tenant.tenantUserId) throw httpError(400, "Invalid or already used invite code");
+        if (tenant.email !== normalizedEmail) throw httpError(400, "Use the email address on your landlord's invitation");
+      }
+      user = await User.create({
+        firstName: firstName.trim(), lastName: lastName.trim(), email: normalizedEmail,
+        password, role: tenant ? "tenant" : "landlord",
       });
-    }
-
-    let tenant = null;
-
-    // 2. validate invite FIRST (important change)
-    if (inviteCode) {
-      tenant = await Tenant.findOne({ inviteToken: inviteCode });
-
-      if (!tenant) {
-        return res.status(400).json({
-          success: false,
-          message: "Invalid invite code",
-        });
+      if (tenant) {
+        const claimed = await Tenant.updateOne(
+          { _id: tenant._id, tenantUserId: null }, { $set: { tenantUserId: user._id } },
+        );
+        if (!claimed.modifiedCount) throw httpError(409, "Invite code has already been used");
       }
-
-      if (tenant.tenantUserId) {
-        return res.status(400).json({
-          success: false,
-          message: "Tenant already registered",
-        });
-      }
-    }
-
-    // 3. create user only after validation passes
-    const user = await User.create({
-      firstName,
-      lastName,
-      email,
-      password,
     });
-
-    let role = "landlord";
-
-    // 4. link tenant if valid
-    if (tenant) {
-      tenant.tenantUserId = user._id;
-      await tenant.save();
-
-      role = "tenant";
-    }
-
-    user.role = role;
-    await user.save();
-
-    return res.status(200).json({
-      success: true,
-      data: user,
-    });
-  } catch (error) {
-    console.log(error);
-
-    if (error.code === 11000) {
-      error.statusCode = 400;
-      error.message = "User already exists";
-    }
-
-    return next(error);
-  }
+    res.status(201).json({ success: true, data: publicUser(user) });
+  } catch (error) { next(error); }
 };
-
-const maxAge = 3 * 24 * 60 * 60 * 1000; // ms for cookie
-
-const createToken = (resultUser) => {
-  return jwt.sign(
-    {
-      user: resultUser, // optional
-    },
-    "jwttoken",
-    { expiresIn: "7d" },
-  ); // string for jwt
-};
-
-// LOGIN
 module.exports.loginPost = async (req, res, next) => {
   try {
     const { email, password } = req.body;
-
-    const resultUser = await User.login(email, password);
-
-    if (!resultUser) {
-      const err = new Error("Invalid credentials");
-      err.statusCode = 401;
-      return next(err);
+    if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password) {
+      throw httpError(400, "Email and password are required");
     }
-
-    const token = createToken(resultUser);
-
-    res.cookie("login", token, {
-      maxAge,
-      httpOnly: true,
-      secure: false,
-    });
-
-    return res.status(200).json({
-      success: true,
-      data: resultUser,
-    });
-  } catch (error) {
-    return next(error);
-  }
+    const user = await User.login(email.trim().toLowerCase(), password);
+    res.cookie("login", sign(user), { ...cookieOptions, maxAge: 7 * 24 * 60 * 60 * 1000 });
+    res.json({ success: true, data: publicUser(user) });
+  } catch (error) { next(error); }
 };
-
-// AUTH CHECK
-module.exports.authCheck = async (req, res, next) => {
-  try {
-    const reqToken = req.cookies.login;
-
-    if (!reqToken) {
-      const err = new Error("Unauthorized, login required");
-      err.statusCode = 401;
-      return next(err);
-    }
-
-    const decoded = jwt.verify(reqToken, "jwttoken");
-    console.log("DECODED", decoded);
-
-    return res.status(200).json({
-      success: true,
-      user: decoded,
-    });
-  } catch (error) {
-    error.statusCode = 401;
-    error.message = "Invalid token";
-    return next(error);
-  }
-};
-
-// LOGOUT
-module.exports.logout = async (req, res, next) => {
-  try {
-    res.clearCookie("login", {
-      httpOnly: true,
-    });
-
-    return res.status(200).json({
-      success: true,
-      data: "Logged out successfully",
-    });
-  } catch (error) {
-    return next(error);
-  }
+module.exports.authCheck = (req, res) => res.json({ success: true, data: publicUser(req.user) });
+module.exports.logout = (req, res) => {
+  res.clearCookie("login", cookieOptions);
+  res.json({ success: true, message: "Logged out successfully" });
 };

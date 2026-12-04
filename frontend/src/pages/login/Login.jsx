@@ -1,15 +1,8 @@
-import LoginAd from "../../components/login/LoginAd";
+import { useContext } from "react";
+import AuthLayout from "../../components/auth/AuthLayout";
 import LoginForm from "../../components/login/LoginForm";
 import AuthContext from "../../context/AuthContext/AuthContext";
-import { useContext } from "react";
-import "./login.css";
-function Login(props) {
+export default function Login() {
   const { setUserData } = useContext(AuthContext);
-  return (
-    <div className="login-div">
-      <LoginAd />
-      <LoginForm setUserData={setUserData} />
-    </div>
-  );
+  return <AuthLayout><LoginForm setUserData={setUserData} /></AuthLayout>;
 }
-export default Login;

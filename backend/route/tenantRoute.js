@@ -1,10 +1,9 @@
 const express = require("express");
 const router = express.Router();
-const authController = require("../controller/authController.js");
 const tenantController = require("../controller/tenantContoller.js");
 const authMiddlewear = require("../middlewear/authMiddlewear.js");
 
-router.use(authMiddlewear.requireAuth);
+router.use(authMiddlewear.requireAuth, authMiddlewear.requireRole("landlord"), require("../middlewear/validateRequest"));
 
 router.post("/addTenant", tenantController.createTenant);
 

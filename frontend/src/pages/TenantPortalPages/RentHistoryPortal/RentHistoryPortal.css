@@ -1,0 +1,339 @@
+/* ── Page Shell ────────────────────────────────────── */
+.dashboard-container {
+  min-height: 100vh;
+  background-color: var(--color-bg-page);
+  padding: 36px 40px 60px;
+  font-family: "DM Sans", "Segoe UI", sans-serif;
+  color: var(--color-text-primary);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ── Loading ───────────────────────────────────────── */
+.dashboard-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 60vh;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.loading-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-focus);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Header ────────────────────────────────────────── */
+.dashboard-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.dashboard-greeting {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin: 0 0 4px;
+  line-height: 1.15;
+}
+
+.dashboard-date {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  font-weight: 400;
+  margin: 0;
+}
+
+/* ── Stats Grid ────────────────────────────────────── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+
+.rent-stats-grid {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.stat-card {
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+  padding: 20px 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  transition: var(--transition);
+}
+
+.stat-card:hover {
+  box-shadow:
+    0 4px 16px rgba(15, 23, 42, 0.08),
+    0 12px 32px rgba(15, 23, 42, 0.07);
+  transform: translateY(-2px);
+}
+
+.stat-card-icon {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stat-card-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.stat-icon-purple {
+  background: rgba(102, 82, 200, 0.1);
+  color: var(--brand-primary);
+}
+
+.stat-icon-cyan {
+  background: rgba(8, 145, 178, 0.1);
+  color: var(--brand-hover);
+}
+
+.stat-icon-green {
+  background: rgba(5, 150, 105, 0.1);
+  color: #059669;
+}
+
+.stat-icon-orange {
+  background: rgba(234, 88, 12, 0.1);
+  color: #ea580c;
+}
+
+.stat-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.stat-card-number {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--color-text-primary);
+  line-height: 1.1;
+}
+
+.stat-card-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stat-card-sub {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+/* ── Content Card ──────────────────────────────────── */
+.dashboard-card {
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+  padding: 24px 28px;
+}
+
+.section-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin: 0 0 20px;
+}
+
+.empty-state-text {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  padding: 32px 0;
+  margin: 0;
+}
+
+/* ── Rent History List ─────────────────────────────── */
+.rent-history-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.rent-history-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 12px;
+  border-radius: var(--radius-sm);
+  border-bottom: 1px solid var(--color-border);
+  transition: var(--transition);
+}
+
+.rent-history-row:last-child {
+  border-bottom: none;
+}
+
+.rent-history-row:hover {
+  background: var(--color-bg-input);
+}
+
+.rent-history-period-icon {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--color-focus-ring);
+  border: 1.5px solid rgba(102, 82, 200, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--color-focus);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.rent-history-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rent-history-period {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rent-history-meta {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.rent-history-amount {
+  flex-shrink: 0;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 110px;
+}
+
+.rent-history-amount-value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+}
+
+.rent-history-amount-meta {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+/* ── Status Badge ──────────────────────────────────── */
+.status-badge {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 5px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.status-badge--paid {
+  background: rgba(5, 150, 105, 0.1);
+  color: #059669;
+}
+
+.status-badge--pending {
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+}
+
+.status-badge--overdue {
+  background: rgba(185, 28, 28, 0.1);
+  color: #b91c1c;
+}
+
+.status-badge--partial {
+  background: rgba(234, 88, 12, 0.1);
+  color: #ea580c;
+}
+
+.status-badge--default {
+  background: var(--color-bg-input);
+  color: var(--color-text-muted);
+}
+
+/* ── Responsive ────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .rent-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .dashboard-container {
+    padding: 24px 16px 48px;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-greeting {
+    font-size: 1.5rem;
+  }
+
+  .rent-stats-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .rent-history-row {
+    flex-wrap: wrap;
+  }
+
+  .rent-history-amount {
+    text-align: left;
+    align-items: flex-start;
+  }
+}

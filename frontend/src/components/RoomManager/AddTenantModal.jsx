@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import "./AddTenantModal.css";
 import tenantApi from "../../api/tenantApi";
 import { toast } from "react-toastify";
@@ -11,22 +11,20 @@ function AddTenantModal({ closeAddTenantModal, roomInfo, houseId, setTenant }) {
   const [tenantDOB, setTenantDOB] = useState("");
   const [tenantMoveInDate, setTenantMoveInDate] = useState("");
   const [errors, setErrors] = useState({});
+  const [busy, setBusy] = useState(false);
 
   const { _id } = roomInfo;
 
-  useEffect(() => {
-    console.log(roomInfo);
-  }, [roomInfo]);
 
   const validate = () => {
     const newErrors = {};
 
     if (!tenantFirstName) newErrors.firstName = "First name is required";
-    else if (/[^a-zA-Z]/.test(tenantFirstName))
+    else if (/[^\p{L}\p{M} '-]/u.test(tenantFirstName))
       newErrors.firstName = "First name can only contain letters";
 
     if (!tenantLastName) newErrors.lastName = "Last name is required";
-    else if (/[^a-zA-Z]/.test(tenantLastName))
+    else if (/[^\p{L}\p{M} '-]/u.test(tenantLastName))
       newErrors.lastName = "Last name can only contain letters";
 
     if (!tenantEmail) newErrors.email = "Email is required";
@@ -34,7 +32,7 @@ function AddTenantModal({ closeAddTenantModal, roomInfo, houseId, setTenant }) {
       newErrors.email = "Email is invalid";
 
     if (!tenantPhoneNumber) newErrors.phone = "Phone number is required";
-    else if (!/^\d{10,15}$/.test(tenantPhoneNumber))
+    else if (!/^\+?\d{7,15}$/.test(tenantPhoneNumber))
       newErrors.phone = "Phone number is invalid";
 
     if (!tenantDOB) newErrors.dob = "Date of birth is required";
@@ -46,6 +44,7 @@ function AddTenantModal({ closeAddTenantModal, roomInfo, houseId, setTenant }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (busy) return;
     const validationErrors = validate();
     setErrors(validationErrors);
 
@@ -61,6 +60,7 @@ function AddTenantModal({ closeAddTenantModal, roomInfo, houseId, setTenant }) {
         houseId,
       };
 
+      setBusy(true);
       try {
         const res = await tenantApi.createTenant(newTenant);
         if (res.success) {
@@ -68,12 +68,12 @@ function AddTenantModal({ closeAddTenantModal, roomInfo, houseId, setTenant }) {
           setTenant(res.data);
           closeAddTenantModal(); // Only close on a completely successful API write
         } else {
-          toast.error(res.data || "Failed to create tenant");
+          toast.error(res.message || "Failed to create tenant");
         }
       } catch (error) {
         console.error(error);
         toast.error("An error occurred. Please try again.");
-      }
+      } finally { setBusy(false); }
     }
   };
 
@@ -185,7 +185,7 @@ function AddTenantModal({ closeAddTenantModal, roomInfo, houseId, setTenant }) {
             )}
           </div>
 
-          <button type="submit" className="submit-btn">
+          <button type="submit" className="submit-btn" disabled={busy}>
             SUBMIT
           </button>
         </form>

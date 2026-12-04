@@ -1,0 +1,86 @@
+[
+  {
+    "slug": "01-system",
+    "title": "Rently: actual application structure and runtime",
+    "type": "architecture",
+    "folder": ".archify/architecture-rent-manager-20261005-093236/01-system",
+    "output": ".archify/architecture-rent-manager-20261005-093236/01-system/01-system.html"
+  },
+  {
+    "slug": "02-client-landlord",
+    "title": "React client: landlord screens, state and API bindings",
+    "type": "architecture",
+    "folder": ".archify/architecture-rent-manager-20261005-093236/02-client-landlord",
+    "output": ".archify/architecture-rent-manager-20261005-093236/02-client-landlord/02-client-landlord.html"
+  },
+  {
+    "slug": "03-client-tenant-account",
+    "title": "React client: tenant portal, maintenance and accounts",
+    "type": "architecture",
+    "folder": ".archify/architecture-rent-manager-20261005-093236/03-client-tenant-account",
+    "output": ".archify/architecture-rent-manager-20261005-093236/03-client-tenant-account/03-client-tenant-account.html"
+  },
+  {
+    "slug": "04-backend-core",
+    "title": "Express backend: routes, controllers and direct data access",
+    "type": "architecture",
+    "folder": ".archify/architecture-rent-manager-20261005-093236/04-backend-core",
+    "output": ".archify/architecture-rent-manager-20261005-093236/04-backend-core/04-backend-core.html"
+  },
+  {
+    "slug": "05-backend-integrations",
+    "title": "Express backend: accounts, payments, maintenance and files",
+    "type": "architecture",
+    "folder": ".archify/architecture-rent-manager-20261005-093236/05-backend-integrations",
+    "output": ".archify/architecture-rent-manager-20261005-093236/05-backend-integrations/05-backend-integrations.html"
+  },
+  {
+    "slug": "06-login",
+    "title": "Login sequence: credentials, bcrypt, JWT cookie and role navigation",
+    "type": "sequence",
+    "folder": ".archify/architecture-rent-manager-20261005-093236/06-login",
+    "output": ".archify/architecture-rent-manager-20261005-093236/06-login/06-login.html"
+  },
+  {
+    "slug": "07-session-logout",
+    "title": "Session sequence: refresh, authenticated requests, revocation and logout",
+    "type": "sequence",
+    "folder": ".archify/architecture-rent-manager-20261005-093236/07-session-logout",
+    "output": ".archify/architecture-rent-manager-20261005-093236/07-session-logout/07-session-logout.html"
+  },
+  {
+    "slug": "08-tenancy",
+    "title": "Tenancy sequence: create room occupant, invite account and archive move-out",
+    "type": "sequence",
+    "folder": ".archify/architecture-rent-manager-20261005-093236/08-tenancy",
+    "output": ".archify/architecture-rent-manager-20261005-093236/08-tenancy/08-tenancy.html"
+  },
+  {
+    "slug": "09-payments",
+    "title": "Payment sequence: tenant checkout, Stripe events and atomic rent fulfillment",
+    "type": "sequence",
+    "folder": ".archify/architecture-rent-manager-20261005-093236/09-payments",
+    "output": ".archify/architecture-rent-manager-20261005-093236/09-payments/09-payments.html"
+  },
+  {
+    "slug": "10-database",
+    "title": "MongoDB entities: primary tenancy relationships",
+    "type": "architecture",
+    "folder": ".archify/architecture-rent-manager-20261005-093236/10-database",
+    "output": ".archify/architecture-rent-manager-20261005-093236/10-database/10-database.html"
+  },
+  {
+    "slug": "11-data-flow",
+    "title": "Read/write data flow: property lists, room edits and dashboard totals",
+    "type": "sequence",
+    "folder": ".archify/architecture-rent-manager-20261005-093236/11-data-flow",
+    "output": ".archify/architecture-rent-manager-20261005-093236/11-data-flow/11-data-flow.html"
+  },
+  {
+    "slug": "12-password-recovery",
+    "title": "Password recovery sequence: private link, single use and session revocation",
+    "type": "sequence",
+    "folder": ".archify/architecture-rent-manager-20261005-093236/12-password-recovery",
+    "output": ".archify/architecture-rent-manager-20261005-093236/12-password-recovery/12-password-recovery.html"
+  }
+]

@@ -1,7 +1,6 @@
-const { default: mongoose } = require("mongoose");
 const mongo = require("mongoose");
 
-let houseModal = new mongoose.Schema({
+const houseModal = new mongo.Schema({
   landlordId: {
     type: mongo.Schema.Types.ObjectId,
     ref: "user",
@@ -10,17 +9,20 @@ let houseModal = new mongoose.Schema({
 
   name: {
     type: String,
+    trim: true,
     required: [true, "Name is required"],
   },
 
   address: {
     type: String,
+    trim: true,
     required: [true, "Address Is required"],
   },
 
   type: {
     type: String,
-    required: [true, "Type is requried"],
+    enum: ["house", "apartment"],
+    required: [true, "Type is required"],
   },
 
   images: {
@@ -35,16 +37,15 @@ houseModal.pre(
   { document: false, query: true },
   async function () {
     // 1. Get the ID of the house being deleted
-    const query = this.getQuery();
-    const houseId = query._id;
+    const existing = await this.model.findOne(this.getFilter());
+    const houseId = existing?._id;
 
     if (houseId) {
       const mongoose = require("mongoose");
 
-      // 2. Clear out all related data across other collections
+      const tenants = await mongoose.model("tenant").find({ houseId, status: { $ne: "moved-out" } });
+      for (const tenant of tenants) await require("../utils/archiveTenant")(tenant);
       await mongoose.model("Room").deleteMany({ houseId });
-      await mongoose.model("tenant").deleteMany({ houseId });
-      await mongoose.model("RentPayment").deleteMany({ houseId });
     }
   },
 );

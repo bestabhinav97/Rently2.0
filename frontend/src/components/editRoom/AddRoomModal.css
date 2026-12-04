@@ -26,8 +26,8 @@
 .add-room-modal-form-body input:focus,
 .add-room-modal-form-body textarea:focus {
   outline: none;
-  border-color: #6366f1;
-  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+  border-color: var(--brand-accent);
+  box-shadow: 0 0 0 4px rgba(124,100,203, 0.15);
 }
 
 .form-group {
@@ -49,7 +49,7 @@
 
   padding: 12px;
 
-  background: #6366f1;
+  background: var(--brand-accent);
   color: white;
 
   font-size: 0.95rem;
@@ -60,5 +60,5 @@
 }
 
 .submit-room-btn:hover {
-  background: #4f46e5;
+  background: var(--brand-primary);
 }

@@ -1,56 +1,9 @@
-/* ── page wrapper ── */
-.room-manager-page {
-  max-width: 680px;
-  margin: 0 auto;
-  padding: 1.5rem 1rem;
-  padding-left: calc(120px + 1.5rem);
-  font-family: inherit;
-}
-
-/* ── action bar at the bottom ── */
-.room-manager-actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
-  border-top: 0.5px solid var(--color-border-tertiary, rgba(0, 0, 0, 0.12));
-}
-
-.room-action-btn {
-  flex: 1;
-  padding: 11px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  font-family: inherit;
-  cursor: pointer;
-  border: none;
-  transition:
-    opacity 0.15s,
-    background 0.15s;
-  text-transform: capitalize;
-  letter-spacing: 0.01em;
-}
-
-.track-rent-btn {
-  background: #0ea5e9;
-  color: #fff;
-}
-
-.track-rent-btn:hover {
-  opacity: 0.85;
-}
-
-.delete-room-btn {
-  background: transparent;
-  color: #dc2626;
-  border: 0.5px solid #fca5a5;
-}
-
-.delete-room-btn:hover {
-  background: #fef2f2;
-}
+.room-manager-page { max-width:1240px; margin:0 auto; padding:32px 36px 40px; box-sizing:border-box; }
+.room-manager-page * { box-sizing:border-box; }
+.room-breadcrumb { display:flex; flex-direction:row; gap:12px; align-items:center; margin-bottom:28px; color:var(--color-text-subtle); font-size:12px; }.room-breadcrumb a { display:flex; gap:7px; align-items:center; color:var(--brand-hover); text-decoration:none; flex-shrink:0; }.room-breadcrumb>span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--color-text-muted); }
+.room-page-heading { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-bottom:26px; }.room-page-heading>div { min-width:0; }.room-page-heading>div>div { display:flex; gap:14px; align-items:center; flex-wrap:wrap; }.room-page-eyebrow { color:var(--brand-accent); font-size:10px; font-weight:650; letter-spacing:1.5px; margin-bottom:9px; }.room-page-heading h1 { font-size:30px; font-weight:650; letter-spacing:-1px; overflow-wrap:anywhere; }.room-page-heading>div>p:last-child { margin-top:10px; color:var(--color-text-muted); font-size:13px; line-height:1.7; }.room-page-heading>button { flex-shrink:0; }
+.room-summary { display:grid; grid-template-columns:1fr 1.2fr 1fr; gap:16px; margin-bottom:26px; }.room-summary>div { display:flex; gap:12px; align-items:center; background:#fff; border:1px solid var(--color-border); border-radius:13px; padding:18px; min-width:0; }.room-summary>div>span { display:grid; place-items:center; width:38px; height:38px; color:var(--brand-accent); background:var(--brand-soft); border-radius:10px; flex-shrink:0; }.room-summary>div>div { min-width:0; }.room-summary p { font-size:11px; color:var(--color-text-muted); margin-bottom:7px; }.room-summary strong { display:block; font-size:16px; font-weight:600; color:var(--color-text-primary); overflow-wrap:anywhere; }.room-summary small { font-size:12px; font-weight:400; color:var(--color-text-muted); }
+.room-manager-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:22px; align-items:start; }.room-manager-column { display:flex; flex-direction:column; gap:22px; min-width:0; }
+.room-manager-danger { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-top:30px; padding:22px; border:1px solid var(--color-border); border-radius:13px; background:#fff; }.room-manager-danger h2 { font-size:14px; font-weight:600; margin-bottom:6px; }.room-manager-danger p { font-size:12px; color:var(--color-text-muted); line-height:1.7; }.room-manager-danger>button { flex-shrink:0; }
+@media(max-width:1150px) { .room-manager-page { padding:28px 24px; }.room-manager-grid { grid-template-columns:1fr; }.room-summary { gap:12px; }.room-summary>div { padding:14px; } }
+@media(max-width:700px) { .room-manager-page { padding:24px 16px 32px; }.room-page-heading { flex-wrap:wrap; gap:16px; }.room-page-heading h1 { font-size:27px; }.room-page-heading>button { width:100%; }.room-summary { grid-template-columns:1fr; gap:10px; margin-bottom:20px; }.room-summary>div { padding:14px 16px; }.room-summary>div>div { flex:1; display:flex; justify-content:space-between; align-items:center; gap:12px; }.room-summary p { margin:0; }.room-summary strong { text-align:right; font-size:14px; }.room-manager-grid,.room-manager-column { gap:18px; }.room-manager-danger { flex-direction:column; align-items:stretch; padding:18px; }.room-manager-danger>button { width:100%; } }

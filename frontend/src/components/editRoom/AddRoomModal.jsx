@@ -2,8 +2,6 @@ import "./AddRoomModal.css";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import houseApi from "../../api/houseApi";
-import Modal from "../global/Modal";
-import { formatCurrency } from "../../utils/currency";
 
 function AddRoomModal(props) {
   const { closeAddRoomModal, houseDetails, addRoom } = props;
@@ -11,9 +9,11 @@ function AddRoomModal(props) {
   const [roomNumber, setRoomNumber] = useState("");
   const [roomRent, setRoomRent] = useState("");
   const [notes, setNotes] = useState("");
+  const [busy, setBusy] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (busy) return;
 
     // Basic validation
     if (!roomNumber.trim() || !roomRent) {
@@ -32,6 +32,7 @@ function AddRoomModal(props) {
       roomNotes: notes.trim(),
     };
 
+    setBusy(true);
     try {
       const res = await houseApi.addRoom(houseDetails._id, newRoomDetails);
 
@@ -44,15 +45,15 @@ function AddRoomModal(props) {
       }
     } catch (error) {
       toast.error(error.message || "Error adding room");
-    }
+    } finally { setBusy(false); }
   }
 
   return (
     <form className="add-room-modal-form-body" onSubmit={handleSubmit}>
       <div className="form-group">
-        <label>Room Number*</label>
+        <label htmlFor="roomNumber">Room Number*</label>
         <input
-          type="text"
+          type="text" id="roomNumber"
           placeholder="Enter room number"
           value={roomNumber}
           onChange={(e) => setRoomNumber(e.target.value)}
@@ -61,9 +62,9 @@ function AddRoomModal(props) {
       </div>
 
       <div className="form-group">
-        <label>Base Rent*</label>
+        <label htmlFor="roomRent">Base Rent (INR)*</label>
         <input
-          type="number"
+          type="number" id="roomRent" step="0.01"
           placeholder="Enter base rent"
           value={roomRent}
           onChange={(e) => setRoomRent(e.target.value)}
@@ -73,8 +74,8 @@ function AddRoomModal(props) {
       </div>
 
       <div className="form-group">
-        <label>Notes (optional)</label>
-        <textarea
+        <label htmlFor="roomNotes">Notes (optional)</label>
+        <textarea id="roomNotes"
           rows="4"
           placeholder="Any additional notes"
           value={notes}
@@ -82,7 +83,7 @@ function AddRoomModal(props) {
         />
       </div>
 
-      <button type="submit" className="submit-room-btn">
+      <button type="submit" className="submit-room-btn" disabled={busy}>
         Add Room
       </button>
     </form>

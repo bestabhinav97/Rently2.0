@@ -1,24 +1,19 @@
-const jwt = require("jsonwebtoken");
-
-module.exports.requireAuth = (req, res, next) => {
+const User = require("../model/user");
+const { verify } = require("../utils/session");
+const { httpError } = require("../utils/errors");
+module.exports.requireAuth = async (req, res, next) => {
   try {
-    const token = req.cookies.login;
-
-    if (!token) {
-      const err = new Error("Login required");
-      err.statusCode = 401;
-      return next(err);
-    }
-
-    const decoded = jwt.verify(token, "jwttoken");
-    console.log("DECODED MIDDLEWEAR, ", decoded);
-
-    req.userId = decoded.user._id;
+    if (!req.cookies?.login) throw httpError(401, "Login required");
+    const claims = verify(req.cookies.login);
+    const user = await User.findById(claims.sub).select("-password");
+    if (!user) throw httpError(401, "Account no longer exists");
+    if ((claims.version || 0) !== (user.sessionVersion || 0)) throw httpError(401, "Your session has expired. Please log in again.");
+    req.userId = user._id;
+    req.user = user;
     next();
-  } catch (error) {
-    console.log("JWT error:", error.message);
-    const err = new Error("Invalid token");
-    err.statusCode = 401;
-    return next(err);
-  }
+  } catch (error) { next(error); }
+};
+module.exports.requireRole = (role) => (req, res, next) => {
+  if (req.user?.role !== role) return next(httpError(403, "This action is not available for your account"));
+  next();
 };

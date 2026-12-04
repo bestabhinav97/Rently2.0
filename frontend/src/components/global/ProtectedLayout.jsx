@@ -5,11 +5,12 @@ import AppTour from "./AppTour";
 import ErrorBoundary from "./ErrorBoundary";
 import { useState, useRef, useContext } from "react";
 import AuthContext from "../../context/AuthContext/AuthContext";
+import TenantPortalSidebar from "../../components/TenantPortalSidebar/TenantPortalSidebar";
 
 function ProtectedLayout() {
   const [tourRun, setTourRun] = useState(false);
   const [tourStepIndex, setTourStepIndex] = useState(0);
-  const tourStarted = useRef(false);
+  const tourStartedRef = useRef(false);
   const { userData, setUserData } = useContext(AuthContext);
 
   const handleTourComplete = (updatedUser) => {
@@ -21,8 +22,7 @@ function ProtectedLayout() {
     return (
       <div className="client-layout">
         {/* If you want a completely separate navbar for clients, import and place it here instead of <Header /> */}
-        <Header userData={userData} setUserData={setUserData} />
-
+        <TenantPortalSidebar userData={userData} setUserData={setUserData} />
         <main className="clientMainContent">
           <Outlet /> {/* Client dashboard / rent pages render here */}
         </main>
@@ -42,7 +42,7 @@ function ProtectedLayout() {
             setRun={setTourRun}
             stepIndex={tourStepIndex}
             setStepIndex={setTourStepIndex}
-            tourStarted={tourStarted}
+            tourStartedRef={tourStartedRef}
           />
         </ErrorBoundary>
       )}

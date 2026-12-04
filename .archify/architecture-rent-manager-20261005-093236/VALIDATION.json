@@ -1,0 +1,235 @@
+{
+  "diagramCount": 12,
+  "allPassed": true,
+  "sourceSnapshot": "85c2931cfe32576d600c3101c71bb9ba05a96b86",
+  "diagrams": [
+    {
+      "slug": "01-system",
+      "title": "Rently: actual application structure and runtime",
+      "diagram_type": "architecture",
+      "output": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\01-system\\01-system.html",
+      "validation": "9/9 showcase, 0 errors, 0 warnings",
+      "specification_sha256": "d25a63f54a3d566d8c8a0890b891dfc1eaf61da14d9737013e847db7bb8677b0",
+      "artifact_sha256": "d56249831a38c5f25788f7ded64d9f70a813e4bb38cf5fa423c7a959b3688c49",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "pass"
+      },
+      "browser_evidence": "passed",
+      "visual_review": "not_requested",
+      "receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\01-system\\01-system.finalize.json",
+      "browser_receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\01-system\\01-system.browser-check.json"
+    },
+    {
+      "slug": "02-client-landlord",
+      "title": "React client: landlord screens, state and API bindings",
+      "diagram_type": "architecture",
+      "output": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\02-client-landlord\\02-client-landlord.html",
+      "validation": "9/9 showcase, 0 errors, 0 warnings",
+      "specification_sha256": "e2f7dce8d3b54704dd502ba390cba4350598fd0dce0514c108a40b6c3ce78763",
+      "artifact_sha256": "1c0f10b77e21b0347c2cadf240b1c0b1613a8f45f3bf13a5706f5ae306aa4582",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "pass"
+      },
+      "browser_evidence": "passed",
+      "visual_review": "not_requested",
+      "receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\02-client-landlord\\02-client-landlord.finalize.json",
+      "browser_receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\02-client-landlord\\02-client-landlord.browser-check.json"
+    },
+    {
+      "slug": "03-client-tenant-account",
+      "title": "React client: tenant portal, maintenance and accounts",
+      "diagram_type": "architecture",
+      "output": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\03-client-tenant-account\\03-client-tenant-account.html",
+      "validation": "9/9 showcase, 0 errors, 0 warnings",
+      "specification_sha256": "2f30c016c75cb950d0a65b2725b0fdcfc12ba62dc2ce227d0e5f43efe6ca423a",
+      "artifact_sha256": "47084e06a5586aaca2222f5e0fdc21f362a0f2af4c2f69d05c7d2f127996bd55",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "pass"
+      },
+      "browser_evidence": "passed",
+      "visual_review": "not_requested",
+      "receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\03-client-tenant-account\\03-client-tenant-account.finalize.json",
+      "browser_receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\03-client-tenant-account\\03-client-tenant-account.browser-check.json"
+    },
+    {
+      "slug": "04-backend-core",
+      "title": "Express backend: routes, controllers and direct data access",
+      "diagram_type": "architecture",
+      "output": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\04-backend-core\\04-backend-core.html",
+      "validation": "9/9 showcase, 0 errors, 0 warnings",
+      "specification_sha256": "b17f6b40199ab67cfc7960240b6ac3e7710d93bcd0ba46b7c348ba330ca4f6b3",
+      "artifact_sha256": "dd7963fb298add9f4cbb2ffc8006c39f095724025545d950df54fd6cf5b08d76",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "pass"
+      },
+      "browser_evidence": "passed",
+      "visual_review": "not_requested",
+      "receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\04-backend-core\\04-backend-core.finalize.json",
+      "browser_receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\04-backend-core\\04-backend-core.browser-check.json"
+    },
+    {
+      "slug": "05-backend-integrations",
+      "title": "Express backend: accounts, payments, maintenance and files",
+      "diagram_type": "architecture",
+      "output": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\05-backend-integrations\\05-backend-integrations.html",
+      "validation": "9/9 showcase, 0 errors, 0 warnings",
+      "specification_sha256": "5508f5237d36aa4cef3d9fc0a677dfccb76976e2105712910e356bc4a88e5ddd",
+      "artifact_sha256": "b96657541d18b4cc888a527ac3614ed4a7781357fccfbc47518278bb99c19a30",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "pass"
+      },
+      "browser_evidence": "passed",
+      "visual_review": "not_requested",
+      "receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\05-backend-integrations\\05-backend-integrations.finalize.json",
+      "browser_receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\05-backend-integrations\\05-backend-integrations.browser-check.json"
+    },
+    {
+      "slug": "06-login",
+      "title": "Login sequence: credentials, bcrypt, JWT cookie and role navigation",
+      "diagram_type": "sequence",
+      "output": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\06-login\\06-login.html",
+      "validation": "9/9 showcase, 0 errors, 0 warnings",
+      "specification_sha256": "04033a4d009ea2ada174ee39ea798cca1e42c22a62ff2a6c60e1a1e944845a2c",
+      "artifact_sha256": "bf42469ced238f0a3b6c664768fd2aa0921a4e09df34d3b552c4a6aea0e11dfc",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "pass"
+      },
+      "browser_evidence": "passed",
+      "visual_review": "not_requested",
+      "receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\06-login\\06-login.finalize.json",
+      "browser_receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\06-login\\06-login.browser-check.json"
+    },
+    {
+      "slug": "07-session-logout",
+      "title": "Session sequence: refresh, authenticated requests, revocation and logout",
+      "diagram_type": "sequence",
+      "output": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\07-session-logout\\07-session-logout.html",
+      "validation": "9/9 showcase, 0 errors, 0 warnings",
+      "specification_sha256": "c02723381366c7de1ff81272f91a217167d0c7d360291654438b7455255d654f",
+      "artifact_sha256": "b142189cd35f1b9332d36890bbc3041386e0196c164515c99bca555516464fc1",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "pass"
+      },
+      "browser_evidence": "passed",
+      "visual_review": "not_requested",
+      "receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\07-session-logout\\07-session-logout.finalize.json",
+      "browser_receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\07-session-logout\\07-session-logout.browser-check.json"
+    },
+    {
+      "slug": "08-tenancy",
+      "title": "Tenancy sequence: create room occupant, invite account and archive move-out",
+      "diagram_type": "sequence",
+      "output": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\08-tenancy\\08-tenancy.html",
+      "validation": "9/9 showcase, 0 errors, 0 warnings",
+      "specification_sha256": "5bee0f322fa72e0ccd1618079783f05d3c51cd8b64ec0059b0d32ab15b066d2b",
+      "artifact_sha256": "75a436c11dbf93757807ec5223636630d4cbc3307cedd0eb632e1fdbf16008d3",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "pass"
+      },
+      "browser_evidence": "passed",
+      "visual_review": "not_requested",
+      "receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\08-tenancy\\08-tenancy.finalize.json",
+      "browser_receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\08-tenancy\\08-tenancy.browser-check.json"
+    },
+    {
+      "slug": "09-payments",
+      "title": "Payment sequence: tenant checkout, Stripe events and atomic rent fulfillment",
+      "diagram_type": "sequence",
+      "output": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\09-payments\\09-payments.html",
+      "validation": "9/9 showcase, 0 errors, 0 warnings",
+      "specification_sha256": "db2f06b0af3c69bf5f87a023f6e575443bf5335dff6bcf9528cc0a5d99f56776",
+      "artifact_sha256": "e55baa7d7f3f0d687bd44f98563329892635684a761e21d7f99fcb066a330c13",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "pass"
+      },
+      "browser_evidence": "passed",
+      "visual_review": "not_requested",
+      "receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\09-payments\\09-payments.finalize.json",
+      "browser_receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\09-payments\\09-payments.browser-check.json"
+    },
+    {
+      "slug": "10-database",
+      "title": "MongoDB entities: primary tenancy relationships",
+      "diagram_type": "architecture",
+      "output": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\10-database\\10-database.html",
+      "validation": "9/9 showcase, 0 errors, 0 warnings",
+      "specification_sha256": "c07b8f61517a234e3fb325c5585445fdfa112c474b64f12168bd301c14e955d0",
+      "artifact_sha256": "c85ef7b49bcd6fcbba87072e82e707c6ec11c49d994a0c12635a716ba90ed993",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "pass"
+      },
+      "browser_evidence": "passed",
+      "visual_review": "not_requested",
+      "receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\10-database\\10-database.finalize.json",
+      "browser_receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\10-database\\10-database.browser-check.json"
+    },
+    {
+      "slug": "11-data-flow",
+      "title": "Read/write data flow: property lists, room edits and dashboard totals",
+      "diagram_type": "sequence",
+      "output": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\11-data-flow\\11-data-flow.html",
+      "validation": "9/9 showcase, 0 errors, 0 warnings",
+      "specification_sha256": "b42b0233c2ce01e125a22bf986dcf3ace6b845ed9b3bdc6b6fcc83cb18cae78a",
+      "artifact_sha256": "7ecf4450e86e4c75c105a14c8e3664243a494b3b9a013dd734c368034b234d5d",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "pass"
+      },
+      "browser_evidence": "passed",
+      "visual_review": "not_requested",
+      "receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\11-data-flow\\11-data-flow.finalize.json",
+      "browser_receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\11-data-flow\\11-data-flow.browser-check.json"
+    },
+    {
+      "slug": "12-password-recovery",
+      "title": "Password recovery sequence: private link, single use and session revocation",
+      "diagram_type": "sequence",
+      "output": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\12-password-recovery\\12-password-recovery.html",
+      "validation": "9/9 showcase, 0 errors, 0 warnings",
+      "specification_sha256": "3731919e6e52be31d520fbfd64435f37d7f9924090e1190da153bf03792a5501",
+      "artifact_sha256": "dc99ba4345d0456d9935d7bb86ea33fe2d71d11d03788cf2fe5f7a788b59cfa5",
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "check": "pass",
+        "browser-check": "pass"
+      },
+      "browser_evidence": "passed",
+      "visual_review": "not_requested",
+      "receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\12-password-recovery\\12-password-recovery.finalize.json",
+      "browser_receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\12-password-recovery\\12-password-recovery.browser-check.json"
+    }
+  ]
+}

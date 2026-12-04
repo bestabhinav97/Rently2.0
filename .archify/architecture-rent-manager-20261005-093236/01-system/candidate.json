@@ -1,0 +1,480 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Rently: actual application structure and runtime",
+    "output": ".archify/architecture-rent-manager-20261005-093236/01-system/01-system.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/bestabhinav97/Rently2.0.git",
+      "revision": "85c2931cfe32576d600c3101c71bb9ba05a96b86",
+      "link_mode": "local-only"
+    }
+  },
+  "components": [
+    {
+      "id": "entry",
+      "type": "frontend",
+      "label": "main.jsx",
+      "sublabel": "ReactDOM + BrowserRouter",
+      "sources": [
+        {
+          "path": "frontend/src/main.jsx",
+          "line": 10,
+          "end_line": 14
+        }
+      ],
+      "pos": [
+        55,
+        65
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "routes",
+      "type": "frontend",
+      "label": "App.jsx",
+      "sublabel": "AuthProvider + role routes",
+      "sources": [
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 26,
+          "end_line": 38
+        }
+      ],
+      "pos": [
+        420,
+        65
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "layout",
+      "type": "frontend",
+      "label": "ProtectedLayout.jsx",
+      "sublabel": "Header / TenantPortalSidebar",
+      "sources": [
+        {
+          "path": "frontend/src/components/global/ProtectedLayout.jsx",
+          "line": 10,
+          "end_line": 22
+        }
+      ],
+      "pos": [
+        785,
+        65
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "screens",
+      "type": "frontend",
+      "label": "Screens + local state",
+      "sublabel": "Properties / Rent / Tenant portal",
+      "sources": [
+        {
+          "path": "frontend/src/pages/RoomManager/RoomManager.jsx",
+          "line": 13,
+          "end_line": 25
+        }
+      ],
+      "pos": [
+        785,
+        255
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "api",
+      "type": "frontend",
+      "label": "api/*.js + client.js",
+      "sublabel": "fetch; credentials: include",
+      "sources": [
+        {
+          "path": "frontend/src/api/client.js",
+          "line": 2,
+          "end_line": 14
+        },
+        {
+          "path": "frontend/src/api/houseApi.js",
+          "line": 1,
+          "end_line": 13
+        }
+      ],
+      "pos": [
+        420,
+        255
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "server",
+      "type": "backend",
+      "label": "backend/app.js",
+      "sublabel": "Express 5; API port 3000",
+      "sources": [
+        {
+          "path": "backend/app.js",
+          "line": 13,
+          "end_line": 25
+        },
+        {
+          "path": "backend/app.js",
+          "line": 25,
+          "end_line": 37
+        }
+      ],
+      "pos": [
+        55,
+        255
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "middleware",
+      "type": "security",
+      "label": "middlewear/*.js",
+      "sublabel": "JWT, role, IDs, request origin",
+      "sources": [
+        {
+          "path": "backend/middlewear/authMiddlewear.js",
+          "line": 4,
+          "end_line": 16
+        },
+        {
+          "path": "backend/middlewear/validateRequest.js",
+          "line": 1,
+          "end_line": 13
+        },
+        {
+          "path": "backend/app.js",
+          "line": 14,
+          "end_line": 26
+        }
+      ],
+      "pos": [
+        55,
+        445
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "controllers",
+      "type": "backend",
+      "label": "route/* -> controller/*",
+      "sublabel": "Controllers own business + queries",
+      "sources": [
+        {
+          "path": "backend/route/houseRoute.js",
+          "line": 9,
+          "end_line": 21
+        },
+        {
+          "path": "backend/controller/houseController.js",
+          "line": 58,
+          "end_line": 70
+        }
+      ],
+      "pos": [
+        420,
+        445
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "mongo",
+      "type": "database",
+      "label": "Mongoose -> MongoDB",
+      "sublabel": "7 collections; replica set required",
+      "sources": [
+        {
+          "path": "backend/model/rentPayment.js",
+          "line": 3,
+          "end_line": 15
+        },
+        {
+          "path": "backend/app.js",
+          "line": 7,
+          "end_line": 19
+        }
+      ],
+      "pos": [
+        785,
+        445
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "pay",
+      "type": "backend",
+      "label": "paymentController.js",
+      "sublabel": "Signed webhook + checkout",
+      "sources": [
+        {
+          "path": "backend/controller/paymentController.js",
+          "line": 89,
+          "end_line": 101
+        },
+        {
+          "path": "backend/controller/paymentController.js",
+          "line": 49,
+          "end_line": 61
+        }
+      ],
+      "pos": [
+        55,
+        635
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "stripe",
+      "type": "external",
+      "label": "Stripe Connect",
+      "sublabel": "Hosted checkout; landlord payouts",
+      "sources": [
+        {
+          "path": "backend/utils/stripe.js",
+          "line": 3,
+          "end_line": 7
+        },
+        {
+          "path": "backend/controller/paymentController.js",
+          "line": 53,
+          "end_line": 65
+        }
+      ],
+      "pos": [
+        420,
+        635
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "reset",
+      "type": "backend",
+      "label": "passwordResetController.js",
+      "sublabel": "Expiring single-use reset hash",
+      "sources": [
+        {
+          "path": "backend/controller/passwordResetController.js",
+          "line": 15,
+          "end_line": 27
+        }
+      ],
+      "pos": [
+        55,
+        825
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "smtp",
+      "type": "external",
+      "label": "Nodemailer -> SMTP",
+      "sublabel": "Configured email provider",
+      "sources": [
+        {
+          "path": "backend/utils/resetEmail.js",
+          "line": 20,
+          "end_line": 32
+        }
+      ],
+      "pos": [
+        420,
+        825
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "files",
+      "type": "backend",
+      "label": "File controllers + helpers",
+      "sublabel": "Multer / fs; owner checks",
+      "sources": [
+        {
+          "path": "backend/controller/roomDocumentController.js",
+          "line": 31,
+          "end_line": 43
+        },
+        {
+          "path": "backend/controller/maintenanceController.js",
+          "line": 116,
+          "end_line": 125
+        },
+        {
+          "path": "backend/middlewear/uploadMiddlewear.js",
+          "line": 1,
+          "end_line": 13
+        }
+      ],
+      "pos": [
+        55,
+        1015
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "disk",
+      "type": "database",
+      "label": "Filesystem storage",
+      "sublabel": "Public photos; private documents",
+      "sources": [
+        {
+          "path": "backend/utils/roomDocuments.js",
+          "line": 8,
+          "end_line": 20
+        },
+        {
+          "path": "backend/utils/maintenancePhotos.js",
+          "line": 7,
+          "end_line": 19
+        },
+        {
+          "path": "backend/app.js",
+          "line": 24,
+          "end_line": 36
+        }
+      ],
+      "pos": [
+        420,
+        1015
+      ],
+      "size": [
+        255,
+        85
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "entry-routes",
+      "from": "entry",
+      "to": "routes",
+      "label": "renders"
+    },
+    {
+      "id": "routes-layout",
+      "from": "routes",
+      "to": "layout",
+      "label": "protected UI"
+    },
+    {
+      "id": "screens-api",
+      "from": "screens",
+      "to": "api",
+      "label": "API wrappers"
+    },
+    {
+      "id": "api-server",
+      "from": "api",
+      "to": "server",
+      "label": "HTTP JSON"
+    },
+    {
+      "id": "middleware-controllers",
+      "from": "middleware",
+      "to": "controllers",
+      "label": "allowed route"
+    },
+    {
+      "id": "controllers-mongo",
+      "from": "controllers",
+      "to": "mongo",
+      "label": "queries / writes"
+    },
+    {
+      "id": "pay-stripe",
+      "from": "pay",
+      "to": "stripe",
+      "label": "Stripe SDK"
+    },
+    {
+      "id": "reset-smtp",
+      "from": "reset",
+      "to": "smtp",
+      "label": "reset link"
+    },
+    {
+      "id": "files-disk",
+      "from": "files",
+      "to": "disk",
+      "label": "read / write"
+    },
+    {
+      "id": "layout-screens",
+      "from": "layout",
+      "to": "screens",
+      "label": "Outlet"
+    },
+    {
+      "id": "server-middleware",
+      "from": "server",
+      "to": "middleware",
+      "label": "router guards"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Runtime facts",
+      "items": [
+        "React web application; no Android, Retrofit, OkHttp, Room or ViewModels in this tree.",
+        "No separate backend service/repository packages: controllers call models and selected utils directly.",
+        "Each subsequent diagram expands these groups; requests return JSON except document/photo/PDF streams."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Boot and deployment",
+      "items": [
+        "app.js loads .env, connects MongoDB, migrates tenant indexes, then listens. SIGTERM/SIGINT close server and database.",
+        "Vite builds the SPA; production requires history fallback. No Docker/deployment platform is implemented here.",
+        "Local source snapshot preserves uncommitted implementation; source links are intentionally local-only."
+      ]
+    }
+  ]
+}

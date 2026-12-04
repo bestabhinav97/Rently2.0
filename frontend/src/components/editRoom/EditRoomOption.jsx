@@ -13,7 +13,7 @@ function EditRoomOption({ houseDetails, addRoom, rooms }) {
     <div className="edit-room-options-div">
       <p className="edit-room-options-div__heading">
         Rooms
-        <span style={{ marginLeft: 6, fontWeight: 400, color: "#cbd5e1" }}>
+        <span >
           {rooms.length}
         </span>
       </p>
@@ -42,7 +42,7 @@ function EditRoomOption({ houseDetails, addRoom, rooms }) {
         <Modal
           title="Add New Room"
           onClose={() => setAddRoomModal(false)}
-          isOpen={() => setAddRoomModal(true)}
+          isOpen={addRoomModal}
         >
           <AddRoomModal
             closeAddRoomModal={() => setAddRoomModal(false)}

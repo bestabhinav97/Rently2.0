@@ -1,0 +1,11 @@
+node_modules
+.env
+.env.*
+.git
+*.log
+test
+uploads
+storage
+.test-data
+Dockerfile
+.dockerignore

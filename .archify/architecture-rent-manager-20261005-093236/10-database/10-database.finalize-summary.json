@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\10-database\\candidate.json",
+    "sha256": "c07b8f61517a234e3fb325c5585445fdfa112c474b64f12168bd301c14e955d0",
+    "bytes": 9074
+  },
+  "artifact": {
+    "path": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\10-database\\10-database.html",
+    "sha256": "c85ef7b49bcd6fcbba87072e82e707c6ec11c49d994a0c12635a716ba90ed993",
+    "bytes": 769827
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\10-database\\10-database.finalize.json",
+    "summaryReceipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\10-database\\10-database.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\10-database\\10-database.browser-check.json"
+  },
+  "update": {
+    "status": "unavailable",
+    "installedVersion": null,
+    "availableVersion": null,
+    "releaseNotes": null,
+    "checkedAt": null,
+    "source": null,
+    "noticeRequired": false,
+    "noticeText": null,
+    "reason": "cache-valid"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 6300
+}

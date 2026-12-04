@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\07-session-logout\\candidate.json",
+    "sha256": "c02723381366c7de1ff81272f91a217167d0c7d360291654438b7455255d654f",
+    "bytes": 5877
+  },
+  "artifact": {
+    "path": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\07-session-logout\\07-session-logout.html",
+    "sha256": "b142189cd35f1b9332d36890bbc3041386e0196c164515c99bca555516464fc1",
+    "bytes": 758904
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\07-session-logout\\07-session-logout.finalize.json",
+    "summaryReceipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\07-session-logout\\07-session-logout.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\07-session-logout\\07-session-logout.browser-check.json"
+  },
+  "update": {
+    "status": "unavailable",
+    "installedVersion": null,
+    "availableVersion": null,
+    "releaseNotes": null,
+    "checkedAt": null,
+    "source": null,
+    "noticeRequired": false,
+    "noticeText": null,
+    "reason": "cache-valid"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 5583
+}

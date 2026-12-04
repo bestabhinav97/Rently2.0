@@ -1,0 +1,519 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Express backend: routes, controllers and direct data access",
+    "output": ".archify/architecture-rent-manager-20261005-093236/04-backend-core/04-backend-core.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/bestabhinav97/Rently2.0.git",
+      "revision": "85c2931cfe32576d600c3101c71bb9ba05a96b86",
+      "link_mode": "local-only"
+    }
+  },
+  "components": [
+    {
+      "id": "app",
+      "type": "backend",
+      "label": "app.js",
+      "sublabel": "CORS / origin / JSON / cookies",
+      "sources": [
+        {
+          "path": "backend/app.js",
+          "line": 13,
+          "end_line": 25
+        }
+      ],
+      "pos": [
+        55,
+        65
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "guards",
+      "type": "security",
+      "label": "authMiddlewear.js",
+      "sublabel": "JWT + DB sessionVersion + role",
+      "sources": [
+        {
+          "path": "backend/middlewear/authMiddlewear.js",
+          "line": 1,
+          "end_line": 13
+        }
+      ],
+      "pos": [
+        420,
+        65
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "validation",
+      "type": "security",
+      "label": "validateRequest.js",
+      "sublabel": "IDs + controller/schema validation",
+      "sources": [
+        {
+          "path": "backend/middlewear/validateRequest.js",
+          "line": 1,
+          "end_line": 13
+        }
+      ],
+      "pos": [
+        785,
+        65
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "houseRoutes",
+      "type": "backend",
+      "label": "houseRoute.js",
+      "sublabel": "/house: property / room CRUD",
+      "sources": [
+        {
+          "path": "backend/route/houseRoute.js",
+          "line": 9,
+          "end_line": 21
+        }
+      ],
+      "pos": [
+        55,
+        255
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "houseController",
+      "type": "backend",
+      "label": "houseController.js",
+      "sublabel": "Ownership, counts, transactions",
+      "sources": [
+        {
+          "path": "backend/controller/houseController.js",
+          "line": 58,
+          "end_line": 70
+        },
+        {
+          "path": "backend/controller/houseController.js",
+          "line": 216,
+          "end_line": 228
+        }
+      ],
+      "pos": [
+        420,
+        255
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "houseModels",
+      "type": "database",
+      "label": "house / Room / tenant",
+      "sublabel": "House.find; Room/Tenant.aggregate",
+      "sources": [
+        {
+          "path": "backend/controller/houseController.js",
+          "line": 66,
+          "end_line": 78
+        },
+        {
+          "path": "backend/model/house.js",
+          "line": 1,
+          "end_line": 13
+        }
+      ],
+      "pos": [
+        785,
+        255
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "tenantRoutes",
+      "type": "backend",
+      "label": "tenantRoute.js",
+      "sublabel": "/tenant: create, list, move-out",
+      "sources": [
+        {
+          "path": "backend/route/tenantRoute.js",
+          "line": 6,
+          "end_line": 18
+        }
+      ],
+      "pos": [
+        55,
+        445
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "tenantController",
+      "type": "backend",
+      "label": "tenantContoller.js",
+      "sublabel": "Create + claim room + generate",
+      "sources": [
+        {
+          "path": "backend/controller/tenantContoller.js",
+          "line": 13,
+          "end_line": 25
+        }
+      ],
+      "pos": [
+        420,
+        445
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "tenancyHelpers",
+      "type": "backend",
+      "label": "rentSchedule / archiveTenant",
+      "sublabel": "Rent upserts; preserve snapshots",
+      "sources": [
+        {
+          "path": "backend/utils/rentSchedule.js",
+          "line": 13,
+          "end_line": 25
+        },
+        {
+          "path": "backend/utils/archiveTenant.js",
+          "line": 1,
+          "end_line": 13
+        }
+      ],
+      "pos": [
+        785,
+        445
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "rentRoutes",
+      "type": "backend",
+      "label": "rentRoute.js",
+      "sublabel": "/rent: bills, updates, statistics",
+      "sources": [
+        {
+          "path": "backend/route/rentRoute.js",
+          "line": 7,
+          "end_line": 19
+        }
+      ],
+      "pos": [
+        55,
+        635
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "rentController",
+      "type": "backend",
+      "label": "rentController.js",
+      "sublabel": "Balance rules; pending checkout lock",
+      "sources": [
+        {
+          "path": "backend/controller/rentController.js",
+          "line": 37,
+          "end_line": 49
+        }
+      ],
+      "pos": [
+        420,
+        635
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "rentModels",
+      "type": "database",
+      "label": "RentPayment / Payment",
+      "sublabel": "Bill save + manual ledger upsert",
+      "sources": [
+        {
+          "path": "backend/controller/rentController.js",
+          "line": 63,
+          "end_line": 75
+        },
+        {
+          "path": "backend/model/payment.js",
+          "line": 1,
+          "end_line": 13
+        }
+      ],
+      "pos": [
+        785,
+        635
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "portalRoutes",
+      "type": "backend",
+      "label": "tenantPortalRoute.js",
+      "sublabel": "/portal: resident info, claim invite",
+      "sources": [
+        {
+          "path": "backend/route/tenantPortalRoute.js",
+          "line": 7,
+          "end_line": 15
+        }
+      ],
+      "pos": [
+        55,
+        825
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "portalController",
+      "type": "backend",
+      "label": "TenantPortalController.js",
+      "sublabel": "tenantUserId and invitation scope",
+      "sources": [
+        {
+          "path": "backend/controller/TenantPortalController.js",
+          "line": 7,
+          "end_line": 19
+        },
+        {
+          "path": "backend/controller/TenantPortalController.js",
+          "line": 45,
+          "end_line": 57
+        }
+      ],
+      "pos": [
+        420,
+        825
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "portalModels",
+      "type": "database",
+      "label": "tenant / Room / house / Rent",
+      "sublabel": "populate residence + read bills",
+      "sources": [
+        {
+          "path": "backend/controller/TenantPortalController.js",
+          "line": 11,
+          "end_line": 23
+        },
+        {
+          "path": "backend/controller/TenantPortalController.js",
+          "line": 28,
+          "end_line": 40
+        }
+      ],
+      "pos": [
+        785,
+        825
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "errors",
+      "type": "backend",
+      "label": "Controller next(error)",
+      "sublabel": "Failure paths propagate to Express",
+      "sources": [
+        {
+          "path": "backend/controller/tenantContoller.js",
+          "line": 43,
+          "end_line": 55
+        }
+      ],
+      "pos": [
+        55,
+        1015
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "errorHandler",
+      "type": "backend",
+      "label": "globalErrorMiddlewear.js",
+      "sublabel": "400 / 401 / 403 / 404 / 409 / 500",
+      "sources": [
+        {
+          "path": "backend/middlewear/globalErrorMiddlewear.js",
+          "line": 1,
+          "end_line": 13
+        }
+      ],
+      "pos": [
+        420,
+        1015
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "jsonError",
+      "type": "frontend",
+      "label": "client.js -> screen error",
+      "sublabel": "success:false, message; retry UI",
+      "sources": [
+        {
+          "path": "frontend/src/api/client.js",
+          "line": 10,
+          "end_line": 18
+        }
+      ],
+      "pos": [
+        785,
+        1015
+      ],
+      "size": [
+        255,
+        85
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "app-guards",
+      "from": "app",
+      "to": "guards",
+      "label": "protected routers"
+    },
+    {
+      "id": "guards-validation",
+      "from": "guards",
+      "to": "validation",
+      "label": "input checks"
+    },
+    {
+      "id": "houseRoutes-houseController",
+      "from": "houseRoutes",
+      "to": "houseController",
+      "label": "dispatch"
+    },
+    {
+      "id": "houseController-houseModels",
+      "from": "houseController",
+      "to": "houseModels",
+      "label": "direct queries"
+    },
+    {
+      "id": "tenantRoutes-tenantController",
+      "from": "tenantRoutes",
+      "to": "tenantController",
+      "label": "dispatch"
+    },
+    {
+      "id": "tenantController-tenancyHelpers",
+      "from": "tenantController",
+      "to": "tenancyHelpers",
+      "label": "transaction helpers"
+    },
+    {
+      "id": "rentRoutes-rentController",
+      "from": "rentRoutes",
+      "to": "rentController",
+      "label": "dispatch"
+    },
+    {
+      "id": "rentController-rentModels",
+      "from": "rentController",
+      "to": "rentModels",
+      "label": "transaction writes"
+    },
+    {
+      "id": "portalRoutes-portalController",
+      "from": "portalRoutes",
+      "to": "portalController",
+      "label": "tenant role"
+    },
+    {
+      "id": "portalController-portalModels",
+      "from": "portalController",
+      "to": "portalModels",
+      "label": "direct queries"
+    },
+    {
+      "id": "errors-errorHandler",
+      "from": "errors",
+      "to": "errorHandler",
+      "label": "error middleware"
+    },
+    {
+      "id": "errorHandler-jsonError",
+      "from": "errorHandler",
+      "to": "jsonError",
+      "label": "JSON response"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Authorization and validation",
+      "items": [
+        "Landlord routers: house, tenant and rent; tenant routers: portal and payments. Users and maintenance enforce per-operation roles/ownership.",
+        "Controllers constrain landlordId / tenantUserId or verify parent house ownership. Client role guards are navigation conveniences.",
+        "Router-level ID validation is repeated for relevant dynamic routes; controllers validate bodies; Mongoose schema validators/indexes enforce stored data."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "No hidden service/repository layer",
+      "items": [
+        "Controller -> Mongoose model is the real data-access path. utils contains selected business helpers, file handling and provider adapters.",
+        "Mongoose transactionAsyncLocalStorage propagates transactions to nested model hooks/helper operations. MongoDB must support transactions.",
+        "404 catch-all precedes error middleware. Public /health reports connection readiness; /uploads serves public property photos."
+      ]
+    }
+  ]
+}

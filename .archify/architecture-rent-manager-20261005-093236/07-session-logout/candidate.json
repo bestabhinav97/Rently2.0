@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Session sequence: refresh, authenticated requests, revocation and logout",
+    "output": ".archify/architecture-rent-manager-20261005-093236/07-session-logout/07-session-logout.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/bestabhinav97/Rently2.0.git",
+      "revision": "85c2931cfe32576d600c3101c71bb9ba05a96b86",
+      "link_mode": "local-only"
+    },
+    "column_fit": "spread"
+  },
+  "participants": [
+    {
+      "id": "ui",
+      "type": "frontend",
+      "label": "React UI",
+      "sublabel": "AuthProvider / Logout",
+      "sources": [
+        {
+          "path": "frontend/src/context/AuthContext/AuthProvider.jsx",
+          "line": 1,
+          "end_line": 13
+        },
+        {
+          "path": "frontend/src/pages/logout/Logout.jsx",
+          "line": 1,
+          "end_line": 13
+        }
+      ]
+    },
+    {
+      "id": "browser",
+      "type": "frontend",
+      "label": "Browser fetch",
+      "sublabel": "client.js + cookie jar",
+      "sources": [
+        {
+          "path": "frontend/src/api/client.js",
+          "line": 1,
+          "end_line": 13
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "label": "requireAuth",
+      "sublabel": "authMiddlewear.js",
+      "sources": [
+        {
+          "path": "backend/middlewear/authMiddlewear.js",
+          "line": 1,
+          "end_line": 13
+        }
+      ]
+    },
+    {
+      "id": "user",
+      "type": "database",
+      "label": "User model",
+      "sublabel": "user.js + MongoDB",
+      "sources": [
+        {
+          "path": "backend/model/user.js",
+          "line": 40,
+          "end_line": 52
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Handlers",
+      "sublabel": "authController.js",
+      "sources": [
+        {
+          "path": "backend/controller/authController.js",
+          "line": 55,
+          "end_line": 59
+        },
+        {
+          "path": "backend/controller/userController.js",
+          "line": 18,
+          "end_line": 30
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "step-1",
+      "from": "ui",
+      "to": "browser",
+      "y": 170,
+      "label": "Startup: auth.authCheck()"
+    },
+    {
+      "id": "step-2",
+      "from": "browser",
+      "to": "auth",
+      "y": 248,
+      "label": "GET /auth/authCheck + login cookie",
+      "variant": "security"
+    },
+    {
+      "id": "step-4",
+      "from": "auth",
+      "to": "user",
+      "y": 326,
+      "label": "findById(claims.sub); exclude password",
+      "note": "session.verify(): HS256 + expiry"
+    },
+    {
+      "id": "step-5",
+      "from": "user",
+      "to": "auth",
+      "y": 404,
+      "label": "Account + current sessionVersion",
+      "variant": "return"
+    },
+    {
+      "id": "step-7",
+      "from": "auth",
+      "to": "api",
+      "y": 482,
+      "label": "Allowed request -> authCheck",
+      "note": "Compare JWT version; set req.userId/user"
+    },
+    {
+      "id": "step-8",
+      "from": "api",
+      "to": "ui",
+      "y": 560,
+      "label": "publicUser -> AuthContext",
+      "variant": "return"
+    },
+    {
+      "id": "step-9",
+      "from": "ui",
+      "to": "browser",
+      "y": 638,
+      "label": "Screen requests protected endpoint"
+    },
+    {
+      "id": "step-10",
+      "from": "browser",
+      "to": "auth",
+      "y": 716,
+      "label": "credentials: include attaches cookie",
+      "variant": "security"
+    },
+    {
+      "id": "step-11",
+      "from": "auth",
+      "to": "api",
+      "y": 794,
+      "label": "Recheck user/version and required role",
+      "variant": "security"
+    },
+    {
+      "id": "step-13",
+      "from": "api",
+      "to": "ui",
+      "y": 872,
+      "label": "Return allowed data or error",
+      "variant": "return",
+      "note": "Controller verifies resource ownership"
+    },
+    {
+      "id": "step-14",
+      "from": "ui",
+      "to": "browser",
+      "y": 950,
+      "label": "Logout: auth.logout()"
+    },
+    {
+      "id": "step-15",
+      "from": "browser",
+      "to": "api",
+      "y": 1028,
+      "label": "POST /auth/logout"
+    },
+    {
+      "id": "step-16",
+      "from": "api",
+      "to": "browser",
+      "y": 1106,
+      "label": "clearCookie(login, same options)",
+      "variant": "return"
+    },
+    {
+      "id": "step-17",
+      "from": "browser",
+      "to": "ui",
+      "y": 1184,
+      "label": "Success -> setUserData(null)",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Revocation is separate from logout",
+      "items": [
+        "Changing password: user.save hook increments sessionVersion and hashes bcrypt; editUser reissues a current cookie. Other sessions fail version checks.",
+        "Reset password atomically writes hash, increments sessionVersion, consumes reset hash/expiry and clears browser cookie.",
+        "Logout only clears this browser cookie; it does not increment sessionVersion or revoke copied JWTs."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Failure and refresh behavior",
+      "items": [
+        "Missing/expired/version-mismatched cookie -> 401; wrong role -> 403; controller enforces ownership separately.",
+        "AuthProvider renders loading until authCheck completes; unsuccessful check sets userData null.",
+        "Failed logout keeps userData and shows retry. client.js has no global 401 redirect; screens handle request failures."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Local work within participants",
+      "items": [
+        "requireAuth: session.verify(): HS256 + expiry",
+        "requireAuth: Compare JWT version; set req.userId/user",
+        "Handlers: Controller verifies resource ownership"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "a33d5504-52e9-43ad-a5c4-84f63bd9bf58",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\05-backend-integrations\\candidate.json",
+  "output": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\05-backend-integrations\\05-backend-integrations.html",
+  "specification": {
+    "sha256": "5508f5237d36aa4cef3d9fc0a677dfccb76976e2105712910e356bc4a88e5ddd",
+    "bytes": 12170
+  },
+  "artifact": {
+    "sha256": "b96657541d18b4cc888a527ac3614ed4a7781357fccfbc47518278bb99c19a30",
+    "bytes": 779913
+  }
+}

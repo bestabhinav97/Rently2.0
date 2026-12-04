@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Tenancy sequence: create room occupant, invite account and archive move-out",
+    "output": ".archify/architecture-rent-manager-20261005-093236/08-tenancy/08-tenancy.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/bestabhinav97/Rently2.0.git",
+      "revision": "85c2931cfe32576d600c3101c71bb9ba05a96b86",
+      "link_mode": "local-only"
+    },
+    "column_fit": "spread"
+  },
+  "participants": [
+    {
+      "id": "ui",
+      "type": "frontend",
+      "label": "Room / forms",
+      "sublabel": "RoomManager.jsx",
+      "sources": [
+        {
+          "path": "frontend/src/pages/RoomManager/RoomManager.jsx",
+          "line": 1,
+          "end_line": 13
+        },
+        {
+          "path": "frontend/src/components/RoomManager/AddTenantModal.jsx",
+          "line": 45,
+          "end_line": 57
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Tenant handler",
+      "sublabel": "tenantContoller.js",
+      "sources": [
+        {
+          "path": "backend/controller/tenantContoller.js",
+          "line": 13,
+          "end_line": 25
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "type": "database",
+      "label": "Tenancy models",
+      "sublabel": "House / Room / Tenant",
+      "sources": [
+        {
+          "path": "backend/model/tenant.js",
+          "line": 1,
+          "end_line": 13
+        },
+        {
+          "path": "backend/model/room.js",
+          "line": 1,
+          "end_line": 13
+        }
+      ]
+    },
+    {
+      "id": "rent",
+      "type": "backend",
+      "label": "Rent helpers",
+      "sublabel": "rentSchedule.js",
+      "sources": [
+        {
+          "path": "backend/utils/rentSchedule.js",
+          "line": 13,
+          "end_line": 25
+        },
+        {
+          "path": "backend/utils/archiveTenant.js",
+          "line": 1,
+          "end_line": 13
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "type": "security",
+      "label": "Account / invite",
+      "sublabel": "auth + portal controllers",
+      "sources": [
+        {
+          "path": "backend/controller/authController.js",
+          "line": 22,
+          "end_line": 34
+        },
+        {
+          "path": "backend/controller/TenantPortalController.js",
+          "line": 45,
+          "end_line": 57
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "step-1",
+      "from": "ui",
+      "to": "api",
+      "y": 170,
+      "label": "POST /tenant/addTenant",
+      "variant": "emphasis",
+      "note": "tenantApi -> client.js -> tenantRoute; requireAuth + landlord + validateRequest"
+    },
+    {
+      "id": "step-3",
+      "from": "api",
+      "to": "data",
+      "y": 248,
+      "label": "Transaction: verify landlord house + vacant room",
+      "note": "Validate details and DOB/move-in dates"
+    },
+    {
+      "id": "step-4",
+      "from": "api",
+      "to": "data",
+      "y": 326,
+      "label": "Tenant.create: active + random inviteToken"
+    },
+    {
+      "id": "step-5",
+      "from": "api",
+      "to": "data",
+      "y": 404,
+      "label": "Conditional Room.updateOne: set tenant/occupied"
+    },
+    {
+      "id": "step-6",
+      "from": "api",
+      "to": "rent",
+      "y": 482,
+      "label": "generate(tenant, room) within transaction"
+    },
+    {
+      "id": "step-7",
+      "from": "rent",
+      "to": "data",
+      "y": 560,
+      "label": "RentPayment bulkWrite $setOnInsert",
+      "variant": "emphasis",
+      "note": "Monthly bills from move-in through at least next 12 months; unique tenant/year/month"
+    },
+    {
+      "id": "step-8",
+      "from": "api",
+      "to": "ui",
+      "y": 638,
+      "label": "201 tenant -> setTenant; room state updates",
+      "variant": "return"
+    },
+    {
+      "id": "step-9",
+      "from": "ui",
+      "to": "account",
+      "y": 716,
+      "label": "Tenant signup submits inviteCode + matching email"
+    },
+    {
+      "id": "step-10",
+      "from": "account",
+      "to": "data",
+      "y": 794,
+      "label": "Transaction: unused active invite + create User"
+    },
+    {
+      "id": "step-11",
+      "from": "account",
+      "to": "data",
+      "y": 872,
+      "label": "Assign tenantUserId; role becomes tenant"
+    },
+    {
+      "id": "step-12",
+      "from": "account",
+      "to": "ui",
+      "y": 950,
+      "label": "201 publicUser -> navigate login",
+      "variant": "return",
+      "note": "Registration does not set login cookie; returning tenant uses /portal/claim-invite"
+    },
+    {
+      "id": "step-13",
+      "from": "ui",
+      "to": "api",
+      "y": 1028,
+      "label": "DELETE /tenant/deleteTenant/:tenantId"
+    },
+    {
+      "id": "step-14",
+      "from": "api",
+      "to": "data",
+      "y": 1106,
+      "label": "Transaction: owner active tenant; block pending checkout"
+    },
+    {
+      "id": "step-15",
+      "from": "api",
+      "to": "rent",
+      "y": 1184,
+      "label": "archiveTenant(tenant)"
+    },
+    {
+      "id": "step-16",
+      "from": "rent",
+      "to": "data",
+      "y": 1262,
+      "label": "Payment snapshot; Rent __v; tenant moved-out"
+    },
+    {
+      "id": "step-17",
+      "from": "rent",
+      "to": "data",
+      "y": 1340,
+      "label": "Clear Room.tenantId and set vacant"
+    },
+    {
+      "id": "step-18",
+      "from": "api",
+      "to": "ui",
+      "y": 1418,
+      "label": "Move-out success -> update local room state",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Real edit capabilities",
+      "items": [
+        "Property name/address/type and room number/rent/notes can be edited. Household names can be added/removed.",
+        "There is no general tenant-profile edit endpoint and no separate contract model. Room documents may contain paperwork.",
+        "Updating room base rent does not rewrite existing bill amounts; schedule generation only inserts missing months."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "History after deletion",
+      "items": [
+        "house.js/room.js findOneAndDelete hooks call archiveTenant; house deletion removes rooms. Controllers remove room documents and property photos.",
+        "Tenant accounts, tenant documents, RentPayment and Payment remain; residence/payment snapshots preserve historical descriptions.",
+        "Pending checkouts block move-out/property/room deletion and Stripe disconnect."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Local work within participants",
+      "items": [
+        "Tenant handler: Validate details and DOB/move-in dates"
+      ]
+    }
+  ]
+}

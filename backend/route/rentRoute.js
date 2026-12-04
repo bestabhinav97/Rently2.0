@@ -4,7 +4,7 @@ const authMiddlewear = require("../middlewear/authMiddlewear.js");
 
 const router = express.Router();
 
-router.use(authMiddlewear.requireAuth);
+router.use(authMiddlewear.requireAuth, authMiddlewear.requireRole("landlord"), require("../middlewear/validateRequest"));
 
 router.get("/all", rentController.getAllRentRecords);
 
@@ -21,11 +21,11 @@ router.put("/update/:rentPaymentId", rentController.updateRentPaymentStatus);
 router.post("/send-reminder/:rentPaymentId", rentController.sendReminder);
 
 // Get rent statistics for tenant or house
-router.get("/statistics/:tenantId", rentController.getRentStatistics);
 router.get("/house-statistics/:houseId", rentController.getRentStatistics);
 
 router.get("/statistics", rentController.getRentStatistics);
 router.get("/statistics/house/:houseId", rentController.getRentStatistics);
 router.get("/statistics/tenant/:tenantId", rentController.getRentStatistics);
 
+router.get("/statistics/:tenantId", rentController.getRentStatistics);
 module.exports = router;

@@ -3,13 +3,13 @@ const mongo = require("mongoose");
 const tenantSchema = new mongo.Schema({
   landlordId: {
     type: mongo.Schema.Types.ObjectId,
-    ref: "users",
+    ref: "user",
     required: [true, "INVALID LANDLORD ID"],
   },
 
   tenantUserId: {
     type: mongo.Schema.Types.ObjectId,
-    ref: "users",
+    ref: "user",
     default: null,
   },
 
@@ -28,20 +28,24 @@ const tenantSchema = new mongo.Schema({
   firstName: {
     type: String,
     required: [true, "FIRST NAME IS REQUIRED"],
-    lowercase: true,
+    trim: true,
   },
   lastName: {
     type: String,
     required: [true, "LAST NAME REQUIRED"],
-    lowercase: true,
+    trim: true,
   },
   email: {
     type: String,
     lowercase: true,
-    required: [true, "NUMBER IS REQUIRED"],
+    trim: true,
+    validate: [require("validator").isEmail, "Enter a valid email"],
+    required: [true, "EMAIL IS REQUIRED"],
   },
   phoneNumber: {
-    type: Number,
+    type: String,
+    trim: true,
+    match: [/^\+?\d{7,15}$/, "Enter a valid phone number"],
     required: [true, "PHONE NUMBER REQUIRED"],
   },
   dob: {
@@ -63,33 +67,12 @@ const tenantSchema = new mongo.Schema({
   },
 });
 
-// Pre-hook: This runs AUTOMATICALLY right before a tenant is deleted
-tenantSchema.pre(
-  "findOneAndDelete",
-  { document: false, query: true },
-  async function () {
-    const query = this.getQuery();
-    const tenantId = query._id;
-
-    if (tenantId) {
-      const mongoose = require("mongoose");
-
-      // 1. Delete all rent records for this tenant
-      await mongoose.model("RentPayment").deleteMany({ tenantId });
-
-      // 2. Free up the room they were occupying by marking it vacant
-      await mongoose.model("Room").updateOne(
-        { tenantId: tenantId },
-        {
-          $set: {
-            roomStatus: "vacant",
-            tenantId: null,
-          },
-        },
-      );
-    }
-  },
-);
+tenantSchema.add({
+  status: { type: String, enum: ["active", "moved-out"], default: "active" },
+  movedOutAt: { type: Date, default: null },
+  residenceSnapshot: { houseName: String, houseAddress: String, roomNumber: String, tenantName: String },
+});
+tenantSchema.index({tenantUserId:1},{name:"tenant_user_active",unique:true,partialFilterExpression:{tenantUserId:{$type:"objectId"},status:"active"}});
 
 const Tenant = mongo.model("tenant", tenantSchema);
 

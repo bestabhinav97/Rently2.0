@@ -1,88 +1,41 @@
-import { NavLink, useNavigate } from "react-router-dom";
-import { useContext, useState } from "react";
-import { toast } from "react-toastify";
-import "./LoginForm.css";
-import Button from "../global/Button.jsx";
-import auth from "../../api/auth.js";
-import AuthContext from "../../context/AuthContext/AuthContext.jsx";
-
-function LoginForm(props) {
-  const { message, setUserData } = props;
-
-  const [username, setUsername] = useState("");
+import { useState } from "react";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import auth from "../../api/auth";
+import AuthField from "../auth/AuthField";
+import AuthSubmit from "../auth/AuthSubmit";
+import { emailValid } from "../auth/validation";
+export default function LoginForm({ setUserData }) {
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
-  const [error, setError] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
-
-  const navigate = useNavigate();
-
-  async function handleSubmit(e) {
-    e.preventDefault();
-
-    setError("");
-    setSuccessMessage("");
-    let loginDetailes = {
-      email: username,
-      password: password,
-    };
-    try {
-      const res = await auth.login(loginDetailes);
-      if (res.success) {
-        toast.success("LOGGED IN SUCCESSFULLY");
-        console.log(res.data);
-        setUserData(res.data);
-        navigate("/");
-      } else {
-        console.log("Form Error:", res.message);
-        setError(res.message);
-
-        toast.error(res.message);
-      }
-    } catch (error) {
-      console.log("caught error:", error);
-      setError(res.data);
-    }
+  const [busy, setBusy] = useState(false), [error, setError] = useState("");
+  const [touched, setTouched] = useState({});
+  const navigate = useNavigate(), location = useLocation();
+  const errors = { email: !emailValid(email) ? "Enter a valid email address" : "", password: !password ? "Enter your password" : "" };
+  async function submit(event) {
+    event.preventDefault(); if (busy) return;
+    setTouched({ email: true, password: true });
+    if (Object.values(errors).some(Boolean)) return;
+    setBusy(true); setError("");
+    const result = await auth.login({ email: email.trim(), password });
+    if (result.success) {
+      setUserData(result.data);
+      navigate(result.data.role === "tenant" ? "/tenantPortal/tenant-dashboard" : "/", { replace: true });
+    } else { setError(result.message); setBusy(false); }
   }
-
-  return (
-    <div id="loginFormDiv">
-      <h2>LOGIN</h2>
-      <form id="loginForm" action="" onSubmit={handleSubmit}>
-        <label htmlFor="loginUsername">Username</label>
-        <input
-          type="text"
-          id="loginUsername"
-          onChange={(e) => {
-            let value = e.target.value;
-            setUsername(value);
-          }}
-        />
-        <p id="loginUsernameError"></p>
-
-        <label htmlFor="loginPassword">Password</label>
-        <input
-          type="password"
-          id="loginPassword"
-          onChange={(e) => {
-            let value = e.target.value;
-            setPassword(value);
-          }}
-        />
-        <p id="passwordLoginError"></p>
-
-        <Button type="submit" variant="primary" onClick={handleSubmit}>
-          Login
-        </Button>
-        <NavLink to="/register" style={{ textDecoration: "none" }}>
-          <p style={{ color: "#666", marginTop: "20px" }}>
-            Don't have an account? Register
-          </p>
-        </NavLink>
-      </form>
-      {message && <h3 id="authError">{message}</h3>}
-    </div>
-  );
+  return <>
+    <div className="auth-form-header"><h1>Welcome back</h1><p>Log in to your Rently account to pick up where you left off.</p></div>
+    <form className="auth-form" onSubmit={submit} noValidate aria-busy={busy}>
+      {location.state?.message && !error && <p className="auth-notice auth-notice--success" role="status">{location.state.message}</p>}
+      {error && <p className="auth-notice" role="alert">{error}</p>}
+      <fieldset disabled={busy}>
+        <AuthField id="loginEmail" label="Email" type="email" value={email} autoComplete="email" required placeholder="you@example.com"
+          onChange={e => { setEmail(e.target.value); setError(""); }} onBlur={() => setTouched(v => ({ ...v, email: true }))} error={touched.email && errors.email} />
+        <AuthField id="loginPassword" label="Password" type="password" value={password} autoComplete="current-password" required placeholder="Enter your password"
+          onChange={e => { setPassword(e.target.value); setError(""); }} onBlur={() => setTouched(v => ({ ...v, password: true }))} error={touched.password && errors.password} />
+      </fieldset>
+      <NavLink className="auth-forgot" to="/forgot-password">Forgot password?</NavLink>
+      <AuthSubmit busy={busy} loadingText="Logging in...">Login</AuthSubmit>
+    </form>
+    <p className="auth-footer-link">New to Rently? <NavLink to="/register">Create an account</NavLink></p>
+  </>;
 }
-
-export default LoginForm;

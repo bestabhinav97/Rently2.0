@@ -100,7 +100,7 @@ nav ul li a::before {
 }
 
 nav ul li a.active {
-  background: #4f46e5;
+  background: var(--brand-primary);
   color: white;
 }
 
@@ -124,7 +124,7 @@ nav ul li a.active {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #4f46e5;
+  background: var(--brand-primary);
   color: white;
   font-size: 0.75rem;
   font-weight: 700;

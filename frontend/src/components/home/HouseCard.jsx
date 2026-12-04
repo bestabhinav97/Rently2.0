@@ -1,144 +1,75 @@
+import { API_BASE } from "../../api/client";
+import { Building2, House, MapPin, ArrowUpRight, Trash2 } from "lucide-react";
 import "./houseCard.css";
 import houseApi from "../../api/houseApi";
 import { toast } from "react-toastify";
-import houseSvg from "../../assets/house.svg";
-import appartmentSvg from "../../assets/appartment.svg";
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Modal from "../global/Modal";
 import EditHouseModal from "../editHouseModal/EditHouseModal";
 
-function HouseCard({ houseId, houseDetails, deleteHouse, editHouseField }) {
+export default function HouseCard({ houseId, houseDetails, deleteHouse, editHouseField }) {
   const navigate = useNavigate();
   const { houseId: routeHouseId } = useParams();
-  const editModalState = routeHouseId === houseDetails._id;
+  const editModalState = routeHouseId === houseId;
   const [rooms, setRooms] = useState([]);
-  const [roomCount, setRoomCount] = useState(0);
+  const [roomLoading, setRoomLoading] = useState(true);
+  const [roomError, setRoomError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [imageError, setImageError] = useState(false);
   const [images, setImages] = useState(houseDetails.images || []);
+  const roomCount = houseDetails.rooms || 0;
+  const occupied = houseDetails.tenantCount || 0;
+  const occupancy = roomCount ? Math.min(100, Math.round(occupied / roomCount * 100)) : 0;
+  const isApartment = houseDetails.type === "apartment";
+  const PropertyIcon = isApartment ? Building2 : House;
 
   useEffect(() => {
-    async function getRooms(id) {
-      try {
-        const res = await houseApi.getRooms(id);
-        setRooms(Array.isArray(res.data) ? res.data : []);
-      } catch (error) {
-        console.error(error);
-        setRooms([]);
-      }
+    if (!editModalState) return;
+    let active = true;
+    async function load() {
+      setRoomLoading(true);
+      const res = await houseApi.getRooms(houseId);
+      if (!active) return;
+      if (res.success) { setRooms(res.data); setRoomError(""); }
+      else setRoomError(res.message);
+      setRoomLoading(false);
     }
-    if (houseId) {
-      getRooms(houseId);
-    }
-  }, [houseId, houseDetails.houseId]);
-
-  useEffect(() => {
-    setRoomCount(rooms.length);
-  }, [rooms]);
+    load();
+    return () => { active = false; };
+  }, [houseId, editModalState, attempt]);
 
   function addRoom(newRoom) {
-    setRooms((prevRooms) => [...prevRooms, newRoom]);
+    setRooms(previous => [...previous, newRoom]);
+    editHouseField(houseId, "rooms", rooms.length + 1);
   }
-
-  async function onDelete(id, e) {
-    e.stopPropagation();
-
-    // Added confirmation window step here
-    const confirmDelete = window.confirm(
-      "ARE YOU SURE YOU WANT TO DELETE? IT WILL REMOVE ALL DATA RELATED TO THE PROPERTY",
-    );
-
-    if (!confirmDelete) return; // Exit if the user cancels
-
-    try {
-      const res = await houseApi.deleteHouse(id);
-      if (res.success) {
-        toast.success(res.data);
-        deleteHouse(houseDetails._id);
-      }
-    } catch (error) {
-      console.error(error);
-    }
+  async function onDelete() {
+    if (busy || !window.confirm("Delete this property and its rooms? Room documents will be removed. Current tenants will be moved out, and their accounts, payment history and receipts will be preserved.")) return;
+    setBusy(true);
+    const res = await houseApi.deleteHouse(houseId);
+    if (res.success) { toast.success(res.message); deleteHouse(houseId); }
+    else { toast.error(res.message); setBusy(false); }
   }
-
-  const isApartment = houseDetails.type?.toLowerCase() === "apartment";
-  const accentClass = isApartment ? "apartment-accent" : "house-accent";
-
-  return (
-    <div className="house-card-outer">
-      <div className="house-card">
-        {console.log(houseDetails)}
-        {/* TOP SECTION: Holds the type badge and central icon */}
-        <div
-          className={`house-card-header ${accentClass} ${houseDetails.images && houseDetails.images.length > 1 ? "has-image" : ""}`}
-        >
-          <span className="houseType">
-            {isApartment ? "Apartment" : "House"}
-          </span>
-          {/* <img
-            className="houseSvg"
-            src={isApartment ? appartmentSvg : houseSvg}
-            alt={`${houseDetails.type} Visual Asset`}
-          /> */}
-          {houseDetails.images && houseDetails.images.length >= 1 ? (
-            <img
-              className="house-card-image"
-              src={`http://localhost:3000${houseDetails.images[0]}`}
-              alt={`${houseDetails.type} Visual Asset`}
-            />
-          ) : (
-            /* Optional fallback if image doesn't exist */
-            <img
-              className="houseSvg"
-              src={isApartment ? appartmentSvg : houseSvg}
-              alt="Fallback"
-            />
-          )}
+  return <>
+    <article className="property-row" aria-label={houseDetails.name}>
+      <div className="property-identity">
+        <div className={`property-thumbnail ${isApartment ? "property-thumbnail-apartment" : "property-thumbnail-house"}`}>
+          {images[0] && !imageError ? <img src={`${API_BASE}${images[0]}`} alt="" onError={() => setImageError(true)} /> : <PropertyIcon size={25} aria-hidden="true" />}
         </div>
-
-        {/* MIDDLE SECTION: Card body text fields */}
-        <div className="house-card-body">
-          <h3 className="houseName">{houseDetails.name}</h3>
-          <p className="houseAddress">{houseDetails.address}</p>
-
-          <div className="roomCount">
-            <span>🚪 {roomCount} rooms</span>
-            <span>👤 {houseDetails.tenantCount || "0"} tenants</span>
-          </div>
-        </div>
-
-        {/* ACTION TOOLBAR BAR CONTROLS */}
-        <div className="house-options">
-          <button onClick={() => navigate(`/properties/${houseDetails._id}`)}>
-            EDIT
-          </button>
-          <button
-            onClick={() => navigate(`/properties/${houseDetails._id}/rent`)}
-          >
-            RENT MANAGER
-          </button>
-          <button onClick={(e) => onDelete(houseDetails._id, e)}>DELETE</button>
-        </div>
+        <div className="property-identity-text"><h3><button className="property-name-link" onClick={() => navigate(`/properties/${houseId}`)}>{houseDetails.name}</button></h3><p><MapPin size={13} aria-hidden="true" /><span>{houseDetails.address}</span></p></div>
       </div>
-
-      {/* MODAL WORKFLOW OVERLAYS */}
-      {editModalState && (
-        <Modal
-          isOpen={editModalState}
-          onClose={() => navigate("/properties")}
-          title="EDIT HOUSE"
-        >
-          <EditHouseModal
-            houseDetails={houseDetails}
-            editHouseField={editHouseField}
-            rooms={rooms}
-            addRoom={addRoom}
-            images={images}
-            setImages={setImages}
-          />
-        </Modal>
-      )}
-    </div>
-  );
+      <div className="property-type"><span className={`property-type-badge ${isApartment ? "is-apartment" : "is-house"}`}>{isApartment ? "Apartment" : "House"}</span></div>
+      <div className="property-room-total"><strong>{roomCount}</strong><span className="property-mobile-label">{roomCount === 1 ? "room" : "rooms"}</span></div>
+      <div className="property-occupancy"><div><strong>{occupied}</strong><span> / {roomCount} occupied</span></div><div className="property-occupancy-track" aria-hidden="true"><span style={{ width: `${occupancy}%` }} /></div></div>
+      <div className="property-actions">
+        <button className="property-manage-button" onClick={() => navigate(`/properties/${houseId}`)}>Manage <ArrowUpRight size={14} aria-hidden="true" /></button>
+        <button className="property-rent-button" onClick={() => navigate(`/properties/${houseId}/rent`)}>Rent manager</button>
+        <button className="property-delete-button" aria-label={`Delete property ${houseDetails.name}`} title="Delete property" disabled={busy} onClick={onDelete}><Trash2 size={16} aria-hidden="true" /></button>
+      </div>
+    </article>
+    {editModalState && <Modal isOpen onClose={() => navigate("/properties")} title="Manage property" subtitle="Property details, photos and room management" className="property-management-modal">
+      {roomLoading ? <p className="page-state" role="status">Loading property...</p> : roomError ? <p role="alert">{roomError} <button onClick={() => setAttempt(a => a + 1)}>Retry</button></p> : <EditHouseModal houseDetails={houseDetails} editHouseField={editHouseField} rooms={rooms} addRoom={addRoom} images={images} setImages={next => { setImages(next); setImageError(false); editHouseField(houseId, "images", next); }} />}
+    </Modal>}
+  </>;
 }
-
-export default HouseCard;

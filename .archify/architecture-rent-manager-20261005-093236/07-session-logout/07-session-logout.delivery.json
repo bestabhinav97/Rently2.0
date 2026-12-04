@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "61af85a1-8f81-4641-9f27-13ab1662ebaa",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\07-session-logout\\candidate.json",
+  "output": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\07-session-logout\\07-session-logout.html",
+  "specification": {
+    "sha256": "c02723381366c7de1ff81272f91a217167d0c7d360291654438b7455255d654f",
+    "bytes": 5877
+  },
+  "artifact": {
+    "sha256": "b142189cd35f1b9332d36890bbc3041386e0196c164515c99bca555516464fc1",
+    "bytes": 758904
+  }
+}

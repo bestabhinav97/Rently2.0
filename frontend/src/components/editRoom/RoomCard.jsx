@@ -1,31 +1,13 @@
 import "./RoomCard.css";
+import { DoorOpen, ArrowUpRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { formatCurrency } from "../../utils/currency";
-
-function RoomCard({ room, houseDetails }) {
+export default function RoomCard({ room, houseDetails }) {
   const navigate = useNavigate();
-
-  return (
-    <div className="room-card">
-      <p className="room-card__number">Room {room.roomNumber}</p>
-      <p className="room-card__rent">
-        {formatCurrency(room.roomRent)}
-        <span>/ mo</span>
-      </p>
-      <p className="room-card__number">STATUS: {room.roomStatus}</p>
-      {room.roomNotes && <p className="room-card__notes">{room.roomNotes}</p>}
-      <button
-        className="manage-room-btn"
-        onClick={() =>
-          navigate(`/properties/${houseDetails._id}/rooms/${room._id}`, {
-            state: { returnToHouse: houseDetails._id },
-          })
-        }
-      >
-        Manage room
-      </button>
-    </div>
-  );
+  return <article className="room-card" aria-label={`Room ${room.roomNumber}`}>
+    <div className="room-card-identity"><span><DoorOpen size={18} /></span><div><h3>Room {room.roomNumber}</h3><p>{room.roomNotes || "Room details, tenant and documents"}</p></div></div>
+    <div className="room-card-rent"><strong>{formatCurrency(room.roomRent)}</strong><span>per month</span></div>
+    <span className={`room-status ${room.roomStatus !== "occupied" ? "room-status--vacant" : ""}`}>{room.roomStatus === "occupied" ? "Occupied" : "Vacant"}</span>
+    <button className="manage-room-btn" onClick={() => navigate(`/properties/${houseDetails._id}/rooms/${room._id}`, { state: { returnToHouse: houseDetails._id } })}>Manage room<ArrowUpRight size={14} /></button>
+  </article>;
 }
-
-export default RoomCard;

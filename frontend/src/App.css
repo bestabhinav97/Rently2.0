@@ -3,20 +3,20 @@
 /* ── React Toastify Overrides ──────────────────────── */
 :root {
   --toastify-color-light: #ffffff;
-  --toastify-color-dark: #0f172a;
+  --toastify-color-dark: var(--color-text-primary);
 
   --toastify-color-success: #059669;
   --toastify-color-error: #dc2626;
   --toastify-color-warning: #ea580c;
-  --toastify-color-info: #4f46e5;
+  --toastify-color-info: var(--brand-primary);
 
   --toastify-toast-min-height: 52px;
   --toastify-toast-bd-radius: 16px; /* matches --radius-md */
   --toastify-font-family: "DM Sans", "Segoe UI", sans-serif;
   --toastify-z-index: 9999;
 
-  --toastify-text-color-light: #0f172a; /* --color-text-primary */
-  --toastify-text-color-dark: #f8fafc;
+  --toastify-text-color-light: var(--color-text-primary); /* --color-text-primary */
+  --toastify-text-color-dark: var(--color-bg-page);
 }
 
 /* Container positioning */
@@ -47,7 +47,7 @@
   border-left: 4px solid #ea580c;
 }
 .Toastify__toast--info {
-  border-left: 4px solid #4f46e5;
+  border-left: 4px solid var(--brand-primary);
 }
 
 /* Progress bar */
@@ -76,9 +76,9 @@
 }
 :root {
   --secondory-family: "Roboto";
-  --color-primary: #0ea5e9; /* Vibrant cyan-blue */
-  --color-primary-light: #7dd3fc; /* Light blue */
-  --color-primary-dark: #0369a1; /* Deep blue */
+  --color-primary: var(--brand-primary); /* Vibrant cyan-blue */
+  --color-primary-light: var(--brand-light); /* Light blue */
+  --color-primary-dark: var(--brand-hover); /* Deep blue */
 
   /* Secondary Colors (Complementary) */
   --color-secondary: #10b981; /* Emerald green */
@@ -116,7 +116,7 @@ body {
   padding: 32px 16px;
   background: #fff;
 
-  border-right: 1px solid #e2e8f0;
+  border-right: 1px solid var(--color-border);
 
   box-shadow: 2px 0 10px rgba(0, 0, 0, 0.08);
   z-index: 1000;

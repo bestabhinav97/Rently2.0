@@ -1,12 +1,3 @@
-import LoginAd from "../../components/login/LoginAd";
+import AuthLayout from "../../components/auth/AuthLayout";
 import RegisterForm from "../../components/register/RegisterForm";
-import "./register.css";
-function Register() {
-  return (
-    <div className="register-div">
-      <LoginAd />
-      <RegisterForm />
-    </div>
-  );
-}
-export default Register;
+export default function Register() { return <AuthLayout><RegisterForm /></AuthLayout>; }

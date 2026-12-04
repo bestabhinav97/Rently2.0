@@ -1,3 +1,4 @@
+import { useParams, Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import "./Properties.css";
 import houseApi from "../../api/houseApi";
@@ -7,6 +8,11 @@ import HouseList from "../../components/home/HouseList";
 
 function Properties() {
   const [houses, setHouses] = useState([]);
+  const { houseId } = useParams();
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [houseName, setHouseName] = useState("");
@@ -22,13 +28,14 @@ function Properties() {
     async function getHouses() {
       try {
         const res = await houseApi.getHouse();
-        if (res.success) setHouses(res.data);
+        if (res.success) { setHouses(res.data); setError(""); }
+        else setError(res.message);
       } catch (error) {
-        toast.error(error.message);
-      }
+        setError(error.message);
+      } finally { setLoading(false); }
     }
     getHouses();
-  }, []);
+  }, [attempt]);
 
   const deleteHouse = (houseId) =>
     setHouses((prev) => prev.filter((h) => h._id !== houseId));
@@ -63,6 +70,9 @@ function Properties() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (busy) return;
+    if (!houseName.trim() || !houseAddress.trim() || !houseType) { toast.error("Complete all property details"); return; }
+    setBusy(true);
     try {
       const res = await houseApi.addNewHouse({
         houseName,
@@ -77,14 +87,15 @@ function Properties() {
         setHouseType("");
         setIsModalOpen(false);
       } else {
-        toast.error(res.data);
+        toast.error(res.message);
       }
     } catch (error) {
       toast.error(error.message);
-    }
+    } finally { setBusy(false); }
   }
 
   const totalRooms = houses.reduce((sum, h) => sum + (h.rooms || 0), 0);
+  const totalTenants = houses.reduce((sum, h) => sum + (h.tenantCount || 0), 0);
 
   return (
     <div className="properties-container">
@@ -93,7 +104,7 @@ function Properties() {
         <div className="properties-header-left">
           <h1>Your Properties</h1>
           <p className="properties-subtitle">
-            Manage and track all your properties
+            Your portfolio at a glance. Open a property to manage rooms and records.
           </p>
         </div>
 
@@ -106,12 +117,16 @@ function Properties() {
             <span className="stat-pill-number">{totalRooms}</span>
             <span className="stat-pill-label">Total Rooms</span>
           </div>
+          <div className="stat-pill">
+            <span className="stat-pill-number">{totalTenants}</span>
+            <span className="stat-pill-label">Occupied</span>
+          </div>
           {/* LEAVE AS IS: add-property-btn is already a perfect match for our tour hook! */}
           <button
             className="add-property-btn"
             onClick={() => setIsModalOpen(true)}
           >
-            <span className="add-property-btn-icon">+</span>
+            <span aria-hidden="true" className="add-property-btn-icon">+</span>
             Add Property
           </button>
         </div>
@@ -140,12 +155,12 @@ function Properties() {
             placeholder="Search by name or address…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="search-input"
+            className="search-input" aria-label="Search properties"
           />
         </div>
 
         <select
-          value={filterType}
+          aria-label="Filter properties by type" value={filterType}
           onChange={(e) => setFilterType(e.target.value)}
           className="filter-select"
         >
@@ -155,7 +170,7 @@ function Properties() {
         </select>
 
         <select
-          value={sortBy}
+          aria-label="Sort properties" value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
           className="filter-select"
         >
@@ -167,11 +182,16 @@ function Properties() {
       </div>
 
       {/* ── House List ── */}
-      <HouseList
-        houses={filteredAndSortedHouses}
+      {!loading && !error && houses.length > 0 && <p className="properties-results" role="status">Showing {filteredAndSortedHouses.length} of {houses.length} {houses.length === 1 ? "property" : "properties"}</p>}
+      {loading && <p role="status">Loading properties...</p>}
+      {error && <p role="alert">{error} <button onClick={() => setAttempt(a => a + 1)}>Retry</button></p>}
+      {!loading && !error && filteredAndSortedHouses.length === 0 && <p className="empty-state-text">{houses.length ? "No properties match your filters." : "Add your first property to get started."}</p>}
+      {houseId && !loading && !error && !houses.some(house => house._id === houseId) && <p role="alert">Property not found. <Link to="/properties">All properties</Link></p>}
+      {houses.length > 0 && <HouseList
+        houses={houseId ? houses.filter(h => h._id === houseId || filteredAndSortedHouses.includes(h)) : filteredAndSortedHouses}
         deleteHouse={deleteHouse}
         editHouseField={editHouseField}
-      />
+      />}
 
       {/* ── Add Property Modal ── */}
       <Modal
@@ -182,7 +202,7 @@ function Properties() {
         <div className="add-property-modal">
           <form className="modal-form" onSubmit={handleSubmit}>
             <div className="form-field">
-              <label htmlFor="houseName">Resident Name</label>
+              <label htmlFor="houseName">Property Name</label>
               <input
                 type="text"
                 id="houseName"
@@ -250,7 +270,7 @@ function Properties() {
               </div>
             </div>
 
-            <button type="submit" className="modal-submit-btn">
+            <button type="submit" className="modal-submit-btn" disabled={busy}>
               Add Property
             </button>
           </form>

@@ -1,0 +1,543 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Express backend: accounts, payments, maintenance and files",
+    "output": ".archify/architecture-rent-manager-20261005-093236/05-backend-integrations/05-backend-integrations.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/bestabhinav97/Rently2.0.git",
+      "revision": "85c2931cfe32576d600c3101c71bb9ba05a96b86",
+      "link_mode": "local-only"
+    }
+  },
+  "components": [
+    {
+      "id": "authRoutes",
+      "type": "backend",
+      "label": "authRoute.js",
+      "sublabel": "/auth: login, register, logout, reset",
+      "sources": [
+        {
+          "path": "backend/route/authRoute.js",
+          "line": 1,
+          "end_line": 13
+        }
+      ],
+      "pos": [
+        55,
+        65
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "authControllers",
+      "type": "security",
+      "label": "auth + passwordReset controllers",
+      "sublabel": "User.login; reset hash; session JWT",
+      "sources": [
+        {
+          "path": "backend/controller/authController.js",
+          "line": 44,
+          "end_line": 56
+        },
+        {
+          "path": "backend/controller/passwordResetController.js",
+          "line": 40,
+          "end_line": 52
+        }
+      ],
+      "pos": [
+        420,
+        65
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "authData",
+      "type": "database",
+      "label": "user + tenant models",
+      "sublabel": "bcrypt; account/invite transactions",
+      "sources": [
+        {
+          "path": "backend/model/user.js",
+          "line": 64,
+          "end_line": 76
+        },
+        {
+          "path": "backend/controller/authController.js",
+          "line": 22,
+          "end_line": 34
+        }
+      ],
+      "pos": [
+        785,
+        65
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "userRoutes",
+      "type": "backend",
+      "label": "userRoute.js",
+      "sublabel": "/users: profile, Stripe, history, PDF",
+      "sources": [
+        {
+          "path": "backend/route/userRoute.js",
+          "line": 1,
+          "end_line": 13
+        }
+      ],
+      "pos": [
+        55,
+        255
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "userController",
+      "type": "backend",
+      "label": "userController.js",
+      "sublabel": "Profile + Connect + scoped receipts",
+      "sources": [
+        {
+          "path": "backend/controller/userController.js",
+          "line": 212,
+          "end_line": 224
+        },
+        {
+          "path": "backend/controller/userController.js",
+          "line": 265,
+          "end_line": 277
+        }
+      ],
+      "pos": [
+        420,
+        255
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "history",
+      "type": "database",
+      "label": "landlordRentHistory.js",
+      "sublabel": "Payment aggregate + joins / facet",
+      "sources": [
+        {
+          "path": "backend/utils/landlordRentHistory.js",
+          "line": 16,
+          "end_line": 28
+        }
+      ],
+      "pos": [
+        785,
+        255
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "paymentRoutes",
+      "type": "backend",
+      "label": "paymentRoute.js",
+      "sublabel": "/payments: pay, status, cancel",
+      "sources": [
+        {
+          "path": "backend/route/paymentRoute.js",
+          "line": 1,
+          "end_line": 7
+        }
+      ],
+      "pos": [
+        55,
+        445
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "paymentController",
+      "type": "backend",
+      "label": "paymentController.js",
+      "sublabel": "Owned checkout + Stripe adapter",
+      "sources": [
+        {
+          "path": "backend/controller/paymentController.js",
+          "line": 16,
+          "end_line": 28
+        }
+      ],
+      "pos": [
+        420,
+        445
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "stripe",
+      "type": "external",
+      "label": "utils/stripe.js -> Stripe",
+      "sublabel": "Connect destination + idempotency",
+      "sources": [
+        {
+          "path": "backend/utils/stripe.js",
+          "line": 1,
+          "end_line": 7
+        },
+        {
+          "path": "backend/controller/paymentController.js",
+          "line": 49,
+          "end_line": 61
+        }
+      ],
+      "pos": [
+        785,
+        445
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "webhook",
+      "type": "security",
+      "label": "app.js /webhooks/stripe",
+      "sublabel": "Raw body before JSON; signature",
+      "sources": [
+        {
+          "path": "backend/app.js",
+          "line": 11,
+          "end_line": 23
+        },
+        {
+          "path": "backend/controller/paymentController.js",
+          "line": 93,
+          "end_line": 105
+        }
+      ],
+      "pos": [
+        55,
+        635
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "fulfill",
+      "type": "backend",
+      "label": "fulfillPayment.js",
+      "sublabel": "Verify amount / currency / balance",
+      "sources": [
+        {
+          "path": "backend/utils/fulfillPayment.js",
+          "line": 1,
+          "end_line": 13
+        }
+      ],
+      "pos": [
+        420,
+        635
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "paymentData",
+      "type": "database",
+      "label": "RentPayment + Payment + user",
+      "sublabel": "Paid ledger; account.updated flag",
+      "sources": [
+        {
+          "path": "backend/utils/fulfillPayment.js",
+          "line": 17,
+          "end_line": 29
+        },
+        {
+          "path": "backend/controller/paymentController.js",
+          "line": 100,
+          "end_line": 106
+        }
+      ],
+      "pos": [
+        785,
+        635
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "maintRoute",
+      "type": "backend",
+      "label": "maintenanceRoute.js",
+      "sublabel": "Auth / role / rate limit / Multer",
+      "sources": [
+        {
+          "path": "backend/route/maintenanceRoute.js",
+          "line": 1,
+          "end_line": 13
+        }
+      ],
+      "pos": [
+        55,
+        825
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "maintController",
+      "type": "backend",
+      "label": "maintenanceController.js",
+      "sublabel": "Own scope + __v concurrency",
+      "sources": [
+        {
+          "path": "backend/controller/maintenanceController.js",
+          "line": 87,
+          "end_line": 99
+        },
+        {
+          "path": "backend/controller/maintenanceController.js",
+          "line": 56,
+          "end_line": 68
+        }
+      ],
+      "pos": [
+        420,
+        825
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "maintData",
+      "type": "database",
+      "label": "MaintenanceRequest + photos",
+      "sublabel": "Embedded activity + private files",
+      "sources": [
+        {
+          "path": "backend/model/maintenanceRequest.js",
+          "line": 1,
+          "end_line": 13
+        },
+        {
+          "path": "backend/utils/maintenancePhotos.js",
+          "line": 24,
+          "end_line": 36
+        }
+      ],
+      "pos": [
+        785,
+        825
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "docRoute",
+      "type": "backend",
+      "label": "houseRoute.js documents",
+      "sublabel": "Authorize before multipart upload",
+      "sources": [
+        {
+          "path": "backend/route/houseRoute.js",
+          "line": 12,
+          "end_line": 24
+        }
+      ],
+      "pos": [
+        55,
+        1015
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "docController",
+      "type": "backend",
+      "label": "roomDocumentController.js",
+      "sublabel": "ownedRoom; signature; atomic limit",
+      "sources": [
+        {
+          "path": "backend/controller/roomDocumentController.js",
+          "line": 31,
+          "end_line": 43
+        }
+      ],
+      "pos": [
+        420,
+        1015
+      ],
+      "size": [
+        255,
+        85
+      ]
+    },
+    {
+      "id": "docData",
+      "type": "database",
+      "label": "Room.documents + private files",
+      "sublabel": "Metadata in DB; bytes on disk",
+      "sources": [
+        {
+          "path": "backend/model/room.js",
+          "line": 3,
+          "end_line": 15
+        },
+        {
+          "path": "backend/utils/roomDocuments.js",
+          "line": 8,
+          "end_line": 20
+        }
+      ],
+      "pos": [
+        785,
+        1015
+      ],
+      "size": [
+        255,
+        85
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "authRoutes-authControllers",
+      "from": "authRoutes",
+      "to": "authControllers",
+      "label": "rate limits"
+    },
+    {
+      "id": "authControllers-authData",
+      "from": "authControllers",
+      "to": "authData",
+      "label": "lookup / write"
+    },
+    {
+      "id": "userRoutes-userController",
+      "from": "userRoutes",
+      "to": "userController",
+      "label": "dispatch"
+    },
+    {
+      "id": "userController-history",
+      "from": "userController",
+      "to": "history",
+      "label": "paged landlord ledger"
+    },
+    {
+      "id": "paymentRoutes-paymentController",
+      "from": "paymentRoutes",
+      "to": "paymentController",
+      "label": "tenant role"
+    },
+    {
+      "id": "paymentController-stripe",
+      "from": "paymentController",
+      "to": "stripe",
+      "label": "SDK calls"
+    },
+    {
+      "id": "webhook-fulfill",
+      "from": "webhook",
+      "to": "fulfill",
+      "label": "paid events"
+    },
+    {
+      "id": "fulfill-paymentData",
+      "from": "fulfill",
+      "to": "paymentData",
+      "label": "transaction / update"
+    },
+    {
+      "id": "maintRoute-maintController",
+      "from": "maintRoute",
+      "to": "maintController",
+      "label": "dispatch"
+    },
+    {
+      "id": "maintController-maintData",
+      "from": "maintController",
+      "to": "maintData",
+      "label": "DB + fs helper"
+    },
+    {
+      "id": "docRoute-docController",
+      "from": "docRoute",
+      "to": "docController",
+      "label": "landlord role"
+    },
+    {
+      "id": "docController-docData",
+      "from": "docController",
+      "to": "docData",
+      "label": "fs + metadata"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Provider and binary paths",
+      "items": [
+        "Password resets: passwordResetController -> resetEmail.js -> Nodemailer SMTP; delivery happens outside the HTTP response.",
+        "Stripe checkout return status also invokes fulfillPayment; webhook and return reconciliation share the same idempotent write helper.",
+        "PDFKit streams completed-payment receipts from userController; PDF.js in PdfPreview renders downloaded room paperwork locally."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Private file limits and lifecycle",
+      "items": [
+        "Room documents: up to 3 files/upload, 10 MB/file, 20/room; metadata hidden by default; reads verify property ownership.",
+        "Maintenance: up to 3 photos, 5 MB/photo; original reporter/landlord retain access; activity cap 1000; former tenants read-only.",
+        "Property gallery uses disk Multer, content signatures and up to 3 images total; paths are public /uploads URLs."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Boundary details",
+      "items": [
+        "Stripe webhook bypasses cookie/role checks; provider signature is its authentication boundary.",
+        "Public images, private documents, private maintenance photos are distinct directories. File operations are outside MongoDB atomicity and use cleanup paths.",
+        "Rate-limit Maps are process-local; no shared Redis or distributed limiter is implemented."
+      ]
+    }
+  ]
+}

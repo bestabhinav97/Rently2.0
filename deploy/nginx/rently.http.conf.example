@@ -1,0 +1,12 @@
+# Temporary HTTP-only bootstrap: no certificate needed to load this configuration.
+# Replace rently.example.com; use the central proxy's EXISTING ACME webroot mount.
+server {
+    listen 80;
+    server_name rently.example.com;
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+        default_type text/plain;
+        try_files $uri =404;
+    }
+    location / { return 503; }
+}

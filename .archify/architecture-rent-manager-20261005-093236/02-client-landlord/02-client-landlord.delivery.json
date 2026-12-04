@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "a31d7c00-d2bf-4e08-96d8-9f361e6b2ba3",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\02-client-landlord\\candidate.json",
+  "output": "C:\\Rently2.0\\.archify\\architecture-rent-manager-20261005-093236\\02-client-landlord\\02-client-landlord.html",
+  "specification": {
+    "sha256": "e2f7dce8d3b54704dd502ba390cba4350598fd0dce0514c108a40b6c3ce78763",
+    "bytes": 10539
+  },
+  "artifact": {
+    "sha256": "1c0f10b77e21b0347c2cadf240b1c0b1613a8f45f3bf13a5706f5ae306aa4582",
+    "bytes": 777391
+  }
+}

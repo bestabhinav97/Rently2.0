@@ -86,3 +86,8 @@ Backend Mismatch (Bad Naming Convention): * The auth.login() endpoint returned t
 The auth.authCheck() endpoint (which validates the session on page refresh) returned the user data nested inside an object property called user (res.user).
 
 The Breakage: While both endpoints fetched valid data, the frontend was storing two completely different JSON object shapes into the userData context state depending on whether the user just logged in or had refreshed the page. This caused UI properties like userData.firstName to resolve to undefined after a refresh.
+
+================================================
+1. It Proves Identity and Authenticates Permission
+When your backend server requests something from Stripe ("Hey, create a bank account slot for Landlord Bob"), Stripe's public web servers don't know who is asking. They won't just take your word for it.
+By attaching your Secret Key (sk_test_...) to the header wrapper of that request, you are telling Stripe: "This request is officially coming from my specific app platform, and I authorize you to execute it on my corporate dashboard balance."

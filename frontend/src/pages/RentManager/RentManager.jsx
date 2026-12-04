@@ -1,311 +1,86 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import "./RentManager.css";
-import rentApi from "../../api/rentApi";
+import { useEffect, useState, useRef } from "react";
+import { useParams, useLocation, useSearchParams, Link } from "react-router-dom";
 import { toast } from "react-toastify";
+import rentApi from "../../api/rentApi";
+import Modal from "../../components/global/Modal";
 import { formatCurrency } from "../../utils/currency";
-
-function RentManager() {
+import "./RentManager.css";
+export default function RentManager() {
   const { houseId } = useParams();
+  const location = useLocation();
+  const [params, setParams] = useSearchParams();
+  const tenantId = params.get("tenant") || location.state?.tenantId;
   const [tenants, setTenants] = useState([]);
-  const [selectedTenant, setSelectedTenant] = useState(null);
-  const [rentRecords, setRentRecords] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [generating, setGenerating] = useState(false);
-
-  // Get all tenants in the house
+  const selectedTenant = tenants.find(tenant => tenant._id === tenantId);
+  const [records, setRecords] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [bill, setBill] = useState(null);
+  const [form, setForm] = useState({ amount: "", date: "", notes: "" });
+  const selectedRef = useRef(tenantId);
+  useEffect(() => { selectedRef.current = tenantId; }, [tenantId]);
   useEffect(() => {
-    const fetchTenants = async () => {
-      try {
-        setLoading(true);
-        const response = await rentApi.getTenantsByHouseId(houseId);
-        if (response.success) {
-          setTenants(response.data);
-        } else {
-          toast.error("Error loading tenants");
-        }
-      } catch (error) {
-        console.log(error);
-        toast.error("Error loading tenants");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (houseId) {
-      fetchTenants();
-    }
-  }, [houseId]);
-
-  const handleSelectTenant = async (tenant) => {
-    setSelectedTenant(tenant);
-    setLoading(true);
-
-    try {
-      const response = await rentApi.getTenantRentRecords(tenant._id);
-      if (response.success) {
-        setRentRecords(response.data);
-      } else {
-        setRentRecords([]);
-        toast.info("No rent records found. Generate them first.");
-      }
-    } catch (error) {
-      console.log(error);
-      toast.error("Error loading rent records");
-    } finally {
+    let active = true;
+    async function load() {
+      const tenantsRes = await rentApi.getTenantsByHouseId(houseId);
+      const rentRes = tenantId ? await rentApi.getTenantRentRecords(tenantId) : { success: true, data: [] };
+      if (!active) return;
+      if (!tenantsRes.success || !rentRes.success) setError(tenantsRes.message || rentRes.message);
+      else { setTenants(tenantsRes.data); setRecords(rentRes.data); setError(""); }
       setLoading(false);
     }
-  };
-
-  const handleGenerateRent = async () => {
-    if (!selectedTenant) {
-      toast.error("Please select a tenant first");
-      return;
-    }
-
-    setGenerating(true);
-    try {
-      const response = await rentApi.generateRentRecords(selectedTenant._id);
-      if (response.success) {
-        toast.success(response.message);
-        // Refresh rent records
-        const recordResponse = await rentApi.getTenantRentRecords(
-          selectedTenant._id,
-        );
-        if (recordResponse.success) {
-          setRentRecords(recordResponse.data);
-        }
-      } else {
-        toast.info(response.data);
-      }
-    } catch (error) {
-      console.log(error);
-      toast.error("Error generating rent records");
-    } finally {
-      setGenerating(false);
-    }
-  };
-
-  const handleUpdatePaymentStatus = async (rentPaymentId, status) => {
-    try {
-      const paidDate = status === "paid" ? new Date().toISOString() : null;
-      const amountPaid =
-        status === "paid"
-          ? rentRecords.find((r) => r._id === rentPaymentId)?.rentAmount
-          : 0;
-
-      const response = await rentApi.updateRentPaymentStatus(
-        rentPaymentId,
-        status,
-        amountPaid,
-        paidDate,
-      );
-
-      if (response.success) {
-        toast.success("Payment status updated");
-        // Update local state
-        setRentRecords(
-          rentRecords.map((record) =>
-            record._id === rentPaymentId
-              ? { ...record, status, amountPaid, paidDate }
-              : record,
-          ),
-        );
-      } else {
-        toast.error("Error updating payment status");
-      }
-    } catch (error) {
-      console.log(error);
-      toast.error("Error updating payment status");
-    }
-  };
-
-  const handleSendReminder = async (rentPaymentId, method) => {
-    try {
-      const response = await rentApi.sendReminder(rentPaymentId, method);
-      if (response.success) {
-        toast.success(`Reminder sent via ${method}`);
-      } else {
-        toast.error("Error sending reminder");
-      }
-    } catch (error) {
-      console.log(error);
-      toast.error("Error sending reminder");
-    }
-  };
-
-  const getMonthYear = (month, year) => {
-    const date = new Date(year, month - 1);
-    return date.toLocaleString("default", { month: "long", year: "numeric" });
-  };
-
-  const getStatusColor = (status) => {
-    switch (status) {
-      case "paid":
-        return "green";
-      case "pending":
-        return "red";
-      case "partial":
-        return "orange";
-      case "overdue":
-        return "darkred";
-      default:
-        return "gray";
-    }
-  };
-
-  return (
-    <div className="rent-manager-container">
-      <h1>Rent Management</h1>
-
-      <div className="rent-manager-content">
-        {/* Tenant Selection Section */}
-        <div className="tenant-selection-section">
-          <h2>Select Tenant</h2>
-          {tenants.length === 0 ? (
-            <p className="no-tenants">No tenants available</p>
-          ) : (
-            <div className="tenant-list">
-              {tenants.map((tenant) => (
-                <div
-                  key={tenant._id}
-                  className={`tenant-card ${
-                    selectedTenant?._id === tenant._id ? "active" : ""
-                  }`}
-                  onClick={() => handleSelectTenant(tenant)}
-                >
-                  <p className="tenant-name">
-                    {tenant.firstName} {tenant.lastName}
-                  </p>
-                  <p className="tenant-email">{tenant.email}</p>
-                  {tenant.roomId && (
-                    <p className="tenant-room">
-                      <strong>Room: {tenant.roomId.roomNumber}</strong>
-                    </p>
-                  )}
-                  <p className="tenant-move-in">
-                    Move-in: {new Date(tenant.moveInDate).toLocaleDateString()}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Rent Records Section */}
-        {selectedTenant && (
-          <div className="rent-records-section">
-            <div className="rent-header">
-              <div>
-                <h2>
-                  Rent Records - {selectedTenant.firstName}{" "}
-                  {selectedTenant.lastName}
-                </h2>
-                <p className="move-in-date">
-                  Move-in Date:{" "}
-                  {new Date(selectedTenant.moveInDate).toLocaleDateString()}
-                </p>
-              </div>
-              <button
-                className="generate-btn"
-                onClick={handleGenerateRent}
-                disabled={generating}
-              >
-                {generating ? "Generating..." : "Generate 12 Months Rent"}
-              </button>
-            </div>
-
-            {loading ? (
-              <p className="loading">Loading rent records...</p>
-            ) : rentRecords.length === 0 ? (
-              <p className="no-records">
-                No rent records. Generate them first.
-              </p>
-            ) : (
-              <div className="rent-records-table">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Month</th>
-                      <th>Year</th>
-                      <th>Rent Amount</th>
-                      <th>Due Date</th>
-                      <th>Amount Paid</th>
-                      <th>Status</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rentRecords.map((record) => (
-                      <tr key={record._id}>
-                        <td>
-                          {
-                            getMonthYear(record.month, record.year).split(
-                              " ",
-                            )[0]
-                          }
-                        </td>
-                        <td>{record.year}</td>
-                        <td>{formatCurrency(record.rentAmount)}</td>
-                        <td>{new Date(record.dueDate).toLocaleDateString()}</td>
-                        <td>{formatCurrency(record.amountPaid)}</td>
-                        <td>
-                          <span
-                            className="status-badge"
-                            style={{ color: getStatusColor(record.status) }}
-                          >
-                            {record.status.toUpperCase()}
-                          </span>
-                        </td>
-                        <td className="actions-cell">
-                          <button
-                            className="action-btn paid-btn"
-                            onClick={() =>
-                              handleUpdatePaymentStatus(record._id, "paid")
-                            }
-                            title="Mark as Paid"
-                          >
-                            ✓ Paid
-                          </button>
-                          <button
-                            className="action-btn pending-btn"
-                            onClick={() =>
-                              handleUpdatePaymentStatus(record._id, "pending")
-                            }
-                            title="Mark as Pending"
-                          >
-                            ✗ Pending
-                          </button>
-                          <button
-                            className="action-btn email-btn"
-                            onClick={() =>
-                              handleSendReminder(record._id, "email")
-                            }
-                            title="Send Email Reminder"
-                          >
-                            📧 Email
-                          </button>
-                          <button
-                            className="action-btn phone-btn"
-                            onClick={() =>
-                              handleSendReminder(record._id, "phone")
-                            }
-                            title="Send Phone Reminder"
-                          >
-                            📱 Phone
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
-  );
+    load();
+    return () => { active = false; };
+  }, [houseId, tenantId, attempt]);
+  async function generate() {
+    if (!selectedTenant || busy) return;
+    setBusy(true);
+    const res = await rentApi.generateRentRecords(selectedTenant._id);
+    if (res.success) { toast.success(res.message); setAttempt(a => a + 1); }
+    else toast.error(res.message);
+    setBusy(false);
+  }
+  async function update(record, amount, date, notes) {
+    if (busy) return false;
+    setBusy(true);
+    const status = amount === record.rentAmount ? "paid" : amount > 0 ? "partial" : "pending";
+    const res = await rentApi.updateRentPaymentStatus(record._id, status, amount, amount ? date : null, notes);
+    if (res.success) {
+      if (selectedRef.current === String(res.data.tenantId._id || res.data.tenantId)) setRecords(prev => prev.map(r => r._id === record._id ? res.data : r));
+      toast.success("Payment record updated");
+    } else toast.error(res.message);
+    setBusy(false);
+    return res.success;
+  }
+  function editPayment(record) { setBill(record); setForm({ amount: String(record.amountPaid), date: (record.paidDate || new Date().toISOString()).slice(0,10), notes: record.notes || "" }); }
+  async function save(event) {
+    event.preventDefault();
+    const amount = Number(form.amount);
+    if (form.amount === "" || !Number.isFinite(amount) || amount < 0 || amount > bill.rentAmount) { toast.error("Enter an amount between zero and the bill total"); return; }
+    if (await update(bill, amount, form.date, form.notes)) setBill(null);
+  }
+  async function remind(record, method) {
+    if (busy) return;
+    setBusy(true);
+    const res = await rentApi.sendReminder(record._id, method);
+    if (res.success) { window.location.assign(res.data.url); toast.info("Reminder draft opened. Send it from your email or messaging app."); }
+    else toast.error(res.message);
+    setBusy(false);
+  }
+  return <div className="rent-manager-container"><Link to={`/properties/${houseId}`}>Back to property</Link><h1>Rent Management</h1>
+    {error && <p role="alert">{error} <button onClick={() => { setLoading(true); setAttempt(a => a + 1); }}>Retry</button></p>}
+    {loading && <p role="status">Loading rent records...</p>}
+    <div className="rent-manager-content"><section className="tenant-selection-section"><h2>Select Tenant</h2>{!loading && !tenants.length && <p>No active tenants. Add a tenant from a room to start tracking rent.</p>}<div className="tenant-list">{tenants.map(tenant => <button key={tenant._id} disabled={busy} className={`tenant-card ${tenant._id === tenantId ? "active" : ""}`} onClick={() => { setLoading(true); setParams({ tenant: tenant._id }); }}><span className="tenant-name">{tenant.firstName} {tenant.lastName}</span><span className="tenant-email">{tenant.email}</span><span className="tenant-room">Room {tenant.roomId?.roomNumber}</span></button>)}</div></section>
+    {selectedTenant ? <section className="rent-records-section"><div className="rent-header"><h2>Rent Records - {selectedTenant.firstName} {selectedTenant.lastName}</h2><button className="generate-btn" disabled={busy} onClick={generate}>{busy ? "Working..." : "Extend rent schedule"}</button></div>
+      {!loading && !records.length && <p>No rent records. Extend the rent schedule to create them.</p>}
+      {!!records.length && <div className="rent-records-table"><table><thead><tr>{["Period","Rent","Due date","Paid","Status","Actions"].map(label => <th key={label}>{label}</th>)}</tr></thead><tbody>{records.map(record => <tr key={record._id}><td>{new Date(Date.UTC(record.year,record.month-1,1)).toLocaleDateString("en-IN",{month:"long",year:"numeric",timeZone:"UTC"})}</td><td>{formatCurrency(record.rentAmount)}</td><td>{new Date(record.dueDate).toLocaleDateString()}</td><td>{formatCurrency(record.amountPaid)}</td><td><span className={`status-badge status-badge--${record.status}`}>{record.status}</span></td><td className="actions-cell"><button className="action-btn paid-btn" disabled={busy || record.status === "paid"} onClick={() => update(record,record.rentAmount,new Date().toISOString(),record.notes)}>Mark paid</button><button className="action-btn pending-btn" disabled={busy} onClick={() => editPayment(record)}>Edit payment</button><button className="action-btn email-btn" disabled={busy || record.status === "paid"} onClick={() => remind(record,"email")}>Email draft</button><button className="action-btn phone-btn" disabled={busy || record.status === "paid"} onClick={() => remind(record,"phone")}>SMS draft</button></td></tr>)}</tbody></table></div>}
+    </section> : !loading && !!tenants.length && <p>Select a tenant to view their rent schedule.</p>}</div>
+    <Modal isOpen={!!bill} onClose={() => { if (!busy) setBill(null); }} title="Record a payment"><form className="modal-form" onSubmit={save}>
+      <label htmlFor="amountPaid">Amount paid (INR)</label><input id="amountPaid" type="number" min="0" max={bill?.rentAmount} step="0.01" required value={form.amount} onChange={e => setForm(f => ({ ...f, amount:e.target.value }))} />
+      <label htmlFor="paidDate">Payment date</label><input id="paidDate" type="date" required={Number(form.amount)>0} value={form.date} onChange={e => setForm(f => ({ ...f, date:e.target.value }))} />
+      <label htmlFor="paymentNotes">Notes</label><textarea id="paymentNotes" maxLength={2000} value={form.notes} onChange={e => setForm(f => ({ ...f, notes:e.target.value }))} /><button className="modal-submit-btn" disabled={busy}>Save payment</button>
+    </form></Modal>
+  </div>;
 }
-
-export default RentManager;

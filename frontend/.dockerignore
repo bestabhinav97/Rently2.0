@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.env.*
+.git
+*.log
+test-results
+playwright-report
+e2e
+public/pdf-assets
+Dockerfile
+.dockerignore

@@ -1,252 +1,91 @@
-const Tenant = require("../model/tenant.js");
-const Room = require("../model/room.js");
-const House = require("../model/house.js");
-const Mongoose = require("mongoose");
-const Crypto = require("crypto");
-
-const generateInviteCode = () => {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  let code = "";
-
-  for (let i = 0; i < 6; i++) {
-    const index = Crypto.randomInt(0, chars.length);
-    code += chars[index];
-  }
-
-  return code;
+const Tenant = require("../model/tenant");
+const Room = require("../model/room");
+const House = require("../model/house");
+const mongoose = require("mongoose");
+const { randomBytes } = require("node:crypto");
+const { httpError } = require("../utils/errors");
+const { generate } = require("../utils/rentSchedule");
+const owned = async (req) => {
+  const tenant = await Tenant.findOne({ _id: req.params.tenantId, landlordId: req.userId, status: { $ne: "moved-out" } });
+  if (!tenant) throw httpError(404, "Tenant not found");
+  return tenant;
 };
 module.exports.createTenant = async (req, res, next) => {
-  const landlordId = req.userId;
-
-  const {
-    firstName,
-    lastName,
-    email,
-    phone,
-    dob,
-    houseId,
-    _id: roomId,
-    moveInDate,
-  } = req.body;
-
-  if (!roomId || !houseId) {
-    return res.status(400).json({
-      success: false,
-      message: "Missing required room or house identifiers.",
-    });
-  }
-
   try {
-    // ✅ generate unique invite token
-    let token;
-    let exists;
-
-    do {
-      token = generateInviteCode();
-      exists = await Tenant.findOne({ inviteToken: token });
-    } while (exists);
-
-    // ✅ create tenant
-    const newTenant = await Tenant.create({
-      firstName,
-      lastName,
-      email,
-      dob,
-      phoneNumber: phone,
-      moveInDate,
-      houseId: new Mongoose.Types.ObjectId(houseId),
-      roomId: new Mongoose.Types.ObjectId(roomId),
-      landlordId: new Mongoose.Types.ObjectId(landlordId),
-      inviteToken: token,
+    const { firstName, lastName, email, phone, dob, moveInDate, houseId, _id: roomId } = req.body;
+    if ([firstName,lastName,email,phone,dob,moveInDate].some(v => typeof v !== "string" || !v.trim())) {
+      throw httpError(400, "Complete all tenant details");
+    }
+    if (!houseId || !roomId) throw httpError(400, "A property and room are required");
+    if (!Number.isFinite(Date.parse(dob)) || new Date(dob) > new Date() ||
+        !Number.isFinite(Date.parse(moveInDate)) || new Date(moveInDate) < new Date(dob)) {
+      throw httpError(400, "Enter valid birth and move-in dates");
+    }
+    let tenant;
+    await mongoose.connection.transaction(async () => {
+      if (!await House.exists({ _id: houseId, landlordId: req.userId })) throw httpError(404, "Property not found");
+      const room = await Room.findOne({ _id: roomId, houseId });
+      if (!room) throw httpError(404, "Room not found");
+      if (room.tenantId || room.roomStatus === "occupied" || await Tenant.exists({ roomId, status: { $ne: "moved-out" } })) {
+        throw httpError(409, "This room already has a tenant");
+      }
+      tenant = await Tenant.create({
+        firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim().toLowerCase(),
+        phoneNumber: phone.trim(), dob, moveInDate, houseId, roomId, landlordId: req.userId,
+        inviteToken: randomBytes(8).toString("hex").toUpperCase(),
+      });
+      const claimed = await Room.updateOne({ _id: roomId, tenantId: null, roomStatus: "vacant" },
+        { $set: { tenantId: tenant._id, roomStatus: "occupied" } });
+      if (!claimed.modifiedCount) throw httpError(409, "This room already has a tenant");
+      await generate(tenant, room);
     });
-
-    // ✅ update room
-    const room = await Room.findByIdAndUpdate(
-      roomId,
-      {
-        tenantId: newTenant._id,
-        roomStatus: "occupied",
-      },
-      { new: true },
-    );
-
-    return res.status(201).json({
-      success: true,
-      data: newTenant,
-    });
-  } catch (error) {
-    next(error);
-  }
+    res.status(201).json({ success: true, data: tenant });
+  } catch (error) { next(error); }
 };
-
 module.exports.deleteTenant = async (req, res, next) => {
-  const { tenantId } = req.params;
-  const landlordId = req.userId;
-
-  const mongoose = require("mongoose");
-
-  if (!mongoose.Types.ObjectId.isValid(tenantId)) {
-    return res.status(400).json({
-      success: false,
-      message: "Invalid Tenant ID format.",
-    });
-  }
-
   try {
-    const deletedTenant = await Tenant.findOneAndDelete({
-      _id: tenantId,
-      landlordId: landlordId,
+    await mongoose.connection.transaction(async () => {
+      const tenant = await owned(req);
+      if (await require("../model/payment").exists({ tenantId: req.params.tenantId, status: "pending" })) {
+        throw httpError(409, "Cancel the tenant's open checkout before moving them out");
+      }
+      await require("../utils/archiveTenant")(tenant);
     });
-
-    if (!deletedTenant) {
-      return res.status(404).json({
-        success: false,
-        message:
-          "Tenant not found or you do not have permission to delete them.",
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      message: "Tenant removed, room is now vacant, and rent records cleared.",
-    });
-  } catch (error) {
-    next(error);
-  }
+    res.json({ success: true, message: "Tenant moved out and room is now vacant" });
+  } catch (error) { next(error); }
 };
-
-module.exports.getTenantById = async (req, res) => {
-  const { tenantId } = req.params;
-
-  try {
-    const tenant = await Tenant.findById(tenantId);
-
-    if (!tenant) {
-      return res.status(404).json({
-        success: false,
-        data: "Tenant not found",
-      });
-    }
-
-    res.status(200).json({
-      success: true,
-      data: tenant,
-    });
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({
-      success: false,
-      data: "Server error",
-    });
-  }
+module.exports.getTenantById = async (req, res, next) => {
+  try { res.json({ success: true, data: await owned(req) }); } catch(error) { next(error); }
 };
-
-module.exports.getTenantsByHouseId = async (req, res) => {
-  const { houseId } = req.params;
-
+module.exports.getTenantsByHouseId = async (req,res,next) => {
   try {
-    const tenants = await Tenant.find({
-      houseId: new Mongoose.Types.ObjectId(houseId),
-    }).populate("roomId", "roomNumber roomRent");
-
-    res.status(200).json({
-      success: true,
-      data: tenants,
-    });
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({
-      success: false,
-      data: "Server error",
-    });
-  }
+    if (!await House.exists({ _id: req.params.houseId, landlordId: req.userId })) throw httpError(404,"Property not found");
+    const data = await Tenant.find({ houseId:req.params.houseId, landlordId:req.userId, status:{$ne:"moved-out"} }).populate("roomId","roomNumber roomRent");
+    res.json({success:true,data});
+  } catch(error) { next(error); }
 };
-
-module.exports.addLivingWith = async (req, res) => {
-  const { tenantId } = req.params;
-  const { member } = req.body;
-
-  if (!member || !member.trim()) {
-    return res.status(400).json({
-      success: false,
-      data: "Member name is required",
-    });
-  }
-
+module.exports.getAllTenants = async (req,res,next) => {
   try {
-    const tenant = await Tenant.findById(tenantId);
-
-    if (!tenant) {
-      return res.status(404).json({
-        success: false,
-        data: "Tenant not found",
-      });
-    }
-
+    const data = await Tenant.find({landlordId:req.userId,status:{$ne:"moved-out"}}).populate("roomId","roomNumber roomRent").populate("houseId","name address");
+    res.json({success:true,data});
+  } catch(error) { next(error); }
+};
+module.exports.addLivingWith = async (req,res,next) => {
+  try {
+    const { member } = req.body;
+    if (typeof member !== "string" || !member.trim() || member.length > 100) throw httpError(400,"Enter a member name (up to 100 characters)");
+    const tenant = await owned(req);
+    if (tenant.livingWith.some(v => v.toLowerCase() === member.trim().toLowerCase())) throw httpError(409,"Member is already added");
     tenant.livingWith.push(member.trim());
     await tenant.save();
-
-    res.status(200).json({
-      success: true,
-      data: tenant.livingWith,
-    });
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({
-      success: false,
-      data: "Server error",
-    });
-  }
+    res.json({success:true,data:tenant.livingWith});
+  } catch(error) { next(error); }
 };
-
-module.exports.removeLivingWith = async (req, res) => {
-  const { tenantId, member } = req.params;
-
+module.exports.removeLivingWith = async (req,res,next) => {
   try {
-    const tenant = await Tenant.findById(tenantId);
-
-    if (!tenant) {
-      return res.status(404).json({
-        success: false,
-        data: "Tenant not found",
-      });
-    }
-
-    tenant.livingWith = tenant.livingWith.filter((m) => m !== member);
+    const tenant = await owned(req);
+    tenant.livingWith = tenant.livingWith.filter(v => v !== req.params.member);
     await tenant.save();
-
-    res.status(200).json({
-      success: true,
-      data: tenant.livingWith,
-    });
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({
-      success: false,
-      data: "Server error",
-    });
-  }
-};
-
-module.exports.getAllTenants = async (req, res) => {
-  const landlordId = req.userId;
-
-  try {
-    const tenants = await Tenant.find({
-      landlordId: new Mongoose.Types.ObjectId(landlordId),
-    })
-      .populate("houseId", "name address")
-      .populate("roomId", "roomNumber roomRent");
-
-    res.status(200).json({
-      success: true,
-      data: tenants,
-    });
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({
-      success: false,
-      data: "Server error",
-    });
-  }
+    res.json({success:true,data:tenant.livingWith});
+  } catch(error) { next(error); }
 };

@@ -428,3 +428,12 @@
     min-width: unset;
   }
 }
+
+/* Portfolio list layout */
+.properties-container .properties-header-left h1 { color:var(--color-text-primary); background:none; -webkit-text-fill-color:initial; font-size:28px; }
+.properties-container .stat-pill { background:transparent; box-shadow:none; border:0; border-right:1px solid var(--color-border); border-radius:0; padding:0 14px 0 0; flex-direction:column; align-items:flex-start; gap:4px; }
+.properties-container .stat-pill-number { background:none; -webkit-text-fill-color:initial; color:#334155; font-size:21px; }
+.properties-container .stat-pill-label { font-size:11px; }
+.properties-container .properties-filter-bar { padding:16px 0 0; border-top:1px solid var(--color-border); }
+.properties-results { margin:0; color:var(--color-text-muted); font-size:12px; }
+@media(max-width:600px) { .properties-container .properties-filter-bar { display:grid; grid-template-columns:1fr 1fr; gap:10px; }.properties-filter-bar .search-wrap { grid-column:1 / -1; min-width:0; }.properties-container .filter-select { min-width:0; font-size:12px; }.properties-container .stat-pill { padding-right:10px; }.properties-container .properties-header-right { gap:12px; }.properties-container .add-property-btn { margin-left:auto; font-size:12px; padding:10px 14px; } }

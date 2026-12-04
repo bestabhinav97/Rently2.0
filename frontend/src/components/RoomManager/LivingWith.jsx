@@ -1,65 +1,100 @@
-import { useState, useEffect } from "react";
-import "./livingWith.css";
+import { useState } from "react";
+import "./LivingWIth.css";
+import { Users } from "lucide-react";
 import tenantApi from "../../api/tenantApi";
+import { toast } from "react-toastify";
 
 function LivingWith(props) {
-  const { tenant } = props;
+  const { tenant, setTenant } = props;
   const [member, setMember] = useState("");
-  const [members, setMembers] = useState([]);
+  const members = tenant.livingWith || [];
+  const [isProcessing, setIsProcessing] = useState(false); // Prevents rapid double-clicks
 
-  useEffect(() => {
-    if (tenant && tenant.livingWith) {
-      setMembers(tenant.livingWith);
-    }
-  }, [tenant]);
 
   const handleAddMember = async () => {
-    if (!member.trim()) return;
+    const trimmedName = member.trim();
+    if (!trimmedName || isProcessing) return;
 
-    const res = await tenantApi.addLivingWithMember(tenant._id, member.trim());
-    if (res.success) {
-      setMembers(res.data);
-      setMember("");
-    } else {
-      console.error(res.data);
+    setIsProcessing(true);
+    try {
+      const res = await tenantApi.addLivingWithMember(tenant._id, trimmedName);
+      if (res.success) {
+        setTenant(prev => ({ ...prev, livingWith: res.data }));
+        setMember("");
+        toast.success("Member added successfully");
+      } else {
+        toast.error(res.message || "Failed to add member");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error(error.response?.data?.message || "Server connection failed");
+    } finally {
+      setIsProcessing(false);
     }
   };
 
   const handleRemoveMember = async (memberToRemove) => {
-    const res = await tenantApi.removeLivingWithMember(
-      tenant._id,
-      memberToRemove,
-    );
-    if (res.success) {
-      setMembers(res.data);
-    } else {
-      console.error(res.data);
+    if (isProcessing) return;
+
+    setIsProcessing(true);
+    try {
+      const res = await tenantApi.removeLivingWithMember(
+        tenant._id,
+        memberToRemove,
+      );
+      if (res.success) {
+        setTenant(prev => ({ ...prev, livingWith: res.data }));
+        toast.success("Member removed");
+      } else {
+        toast.error(res.message || "Failed to remove member");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error(error.response?.data?.message || "Server connection failed");
+    } finally {
+      setIsProcessing(false);
     }
   };
 
   return (
     <div className="livingWithContainer">
-      <h3>Living With</h3>
+      <div className="surface-heading"><span><Users size={18} /></span><div><h2>Household members</h2><p>Others who share the room with this tenant.</p></div></div>
 
-      {/* Input + Button */}
+      {/* Input Group */}
       <div className="livingWithInputGroup">
         <input
           type="text"
           value={member}
           onChange={(e) => setMember(e.target.value)}
-          placeholder="Enter name"
+          placeholder="Enter name" aria-label="Household member name"
+          disabled={isProcessing}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") handleAddMember();
+          }}
         />
-        <button onClick={handleAddMember}>Add</button>
+        <button
+          onClick={handleAddMember}
+          disabled={isProcessing || !member.trim()}
+        >
+          {isProcessing ? "Working..." : "Add"}
+        </button>
       </div>
 
       {/* List */}
       {members.length > 0 ? (
         <div className="livingWithList">
           {members.map((m, i) => (
-            <div key={i} className="livingWithItem">
+            <div key={`${m}-${i}`} className="livingWithItem">
               <div className="memberHeader">
                 <h4>{m}</h4>
-                <button onClick={() => handleRemoveMember(m)}>×</button>
+                <button
+                  onClick={() => handleRemoveMember(m)}
+                  disabled={isProcessing}
+                  aria-label={`Remove ${m}`}
+                  className="removeMemberBtn"
+                >
+                  &times;
+                </button>
               </div>
             </div>
           ))}

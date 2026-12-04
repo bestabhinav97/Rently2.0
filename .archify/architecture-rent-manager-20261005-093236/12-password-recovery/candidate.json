@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Password recovery sequence: private link, single use and session revocation",
+    "output": ".archify/architecture-rent-manager-20261005-093236/12-password-recovery/12-password-recovery.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/bestabhinav97/Rently2.0.git",
+      "revision": "85c2931cfe32576d600c3101c71bb9ba05a96b86",
+      "link_mode": "local-only"
+    },
+    "column_fit": "spread"
+  },
+  "participants": [
+    {
+      "id": "ui",
+      "type": "frontend",
+      "label": "Account screens",
+      "sublabel": "Forgot / ResetPassword",
+      "sources": [
+        {
+          "path": "frontend/src/pages/login/ResetPassword.jsx",
+          "line": 10,
+          "end_line": 22
+        },
+        {
+          "path": "frontend/src/pages/login/ForgotPassword.jsx",
+          "line": 1,
+          "end_line": 13
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Reset controller",
+      "sublabel": "passwordResetController.js",
+      "sources": [
+        {
+          "path": "backend/controller/passwordResetController.js",
+          "line": 15,
+          "end_line": 27
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "User model",
+      "sublabel": "Reset hash / expiry / version",
+      "sources": [
+        {
+          "path": "backend/model/user.js",
+          "line": 40,
+          "end_line": 52
+        }
+      ]
+    },
+    {
+      "id": "mail",
+      "type": "external",
+      "label": "SMTP mail",
+      "sublabel": "resetEmail.js",
+      "sources": [
+        {
+          "path": "backend/utils/resetEmail.js",
+          "line": 20,
+          "end_line": 32
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "step-1",
+      "from": "ui",
+      "to": "api",
+      "y": 170,
+      "label": "POST /auth/forgot-password {email}",
+      "variant": "emphasis",
+      "note": "passwordResetLimit: 5/email and 20/IP in 15m; SMTP config must be valid"
+    },
+    {
+      "id": "step-3",
+      "from": "api",
+      "to": "db",
+      "y": 248,
+      "label": "Store hash + expiry now + 30 minutes",
+      "note": "Generate random 32-byte token; SHA-256 hash"
+    },
+    {
+      "id": "step-4",
+      "from": "api",
+      "to": "mail",
+      "y": 326,
+      "label": "If user exists: sendPasswordReset(email, token)",
+      "variant": "dashed",
+      "note": "Async outside response; send failure unsets matching hash"
+    },
+    {
+      "id": "step-5",
+      "from": "api",
+      "to": "ui",
+      "y": 404,
+      "label": "Same success response for known/unknown email",
+      "variant": "return"
+    },
+    {
+      "id": "step-6",
+      "from": "mail",
+      "to": "ui",
+      "y": 482,
+      "label": "Email link /reset-password#token=...",
+      "variant": "dashed",
+      "note": "Browser fragment keeps secret out of HTTP URL logs/referrers"
+    },
+    {
+      "id": "step-7",
+      "from": "ui",
+      "to": "api",
+      "y": 560,
+      "label": "POST /auth/reset-password/validate {token}"
+    },
+    {
+      "id": "step-8",
+      "from": "api",
+      "to": "db",
+      "y": 638,
+      "label": "Hash lookup with unexpired reset date"
+    },
+    {
+      "id": "step-9",
+      "from": "api",
+      "to": "ui",
+      "y": 716,
+      "label": "Valid or generic invalid/expired result",
+      "variant": "return"
+    },
+    {
+      "id": "step-10",
+      "from": "ui",
+      "to": "api",
+      "y": 794,
+      "label": "POST /auth/reset-password {token,password}"
+    },
+    {
+      "id": "step-12",
+      "from": "api",
+      "to": "db",
+      "y": 872,
+      "label": "Atomic hash+expiry match; consume reset fields",
+      "note": "Validate password; bcrypt.hash(password,10)"
+    },
+    {
+      "id": "step-13",
+      "from": "api",
+      "to": "db",
+      "y": 950,
+      "label": "Write password; increment sessionVersion and __v"
+    },
+    {
+      "id": "step-14",
+      "from": "api",
+      "to": "ui",
+      "y": 1028,
+      "label": "Clear login cookie; show login link",
+      "variant": "return"
+    },
+    {
+      "id": "step-15",
+      "from": "ui",
+      "to": "api",
+      "y": 1106,
+      "label": "Old sessions fail next requireAuth version check",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Settings password change",
+      "items": [
+        "SecuritySection -> userApi.editUser -> userController verifies current password with bcrypt.compare.",
+        "user.save pre-hook hashes new password, increments sessionVersion, clears reset fields. editUser signs a fresh cookie for the current browser.",
+        "Profile email change also invalidates pending reset link."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Scope",
+      "items": [
+        "No automatic rent-reminder delivery service exists: rentController.sendReminder returns mailto:/sms: drafts.",
+        "SMTP here is only the configured password recovery path; tests replace Nodemailer transport and never send external mail."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Local work within participants",
+      "items": [
+        "Reset controller: Generate random 32-byte token; SHA-256 hash",
+        "Reset controller: Validate password; bcrypt.hash(password,10)"
+      ]
+    }
+  ]
+}

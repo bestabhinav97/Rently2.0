@@ -1,15 +1,9 @@
-import { useContext, useEffect, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { useContext } from "react";
+import { Navigate, Outlet } from "react-router-dom";
 import AuthContext from "./AuthContext";
-import auth from "../../api/auth";
-
-function ProtectedRouteAuth({ children }) {
-  const { userData, setUserData } = useContext(AuthContext);
-  if (!userData) return <Navigate to="/login" />;
-
-  if (userData) {
-    return children;
-  }
+export default function ProtectedRouteAuth({ children, role }) {
+  const { userData } = useContext(AuthContext);
+  if (!userData) return <Navigate to="/login" replace />;
+  if (role && userData.role !== role) return <Navigate to={userData.role === "tenant" ? "/tenantPortal/tenant-dashboard" : "/"} replace />;
+  return children || <Outlet />;
 }
-
-export default ProtectedRouteAuth;

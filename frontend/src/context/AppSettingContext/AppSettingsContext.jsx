@@ -17,6 +17,7 @@ export const AppSettingsProvider = ({ children }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAppSettings = () => {
   return useContext(AppSettingsContext);
 };

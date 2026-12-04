@@ -1,15 +1,8 @@
-const BASE = "http://localhost:3000";
-
-const userApi = {
-  editUser: async (id, data) => {
-    const response = await fetch(`${BASE}/users/editUser/${id}`, {
-      method: "PATCH",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-    });
-    return response.json();
-  },
+import { request, json } from "./client";
+export default {
+  editUser: (id, data) => request(`/users/editUser/${id}`, json("PATCH", data)),
+  getMe: (refreshStripe = false) => request(`/users/getMe${refreshStripe ? "?refreshStripe=true" : ""}`),
+  createStripeConnectLink: () => request("/users/create-stripe-connect-link", json("POST")),
+  getStripeLoginLink: () => request("/users/getStripeLoginLink"),
+  disconnectStripe: () => request("/users/disconnect-stripe", json("POST")),
 };
-
-export default userApi;

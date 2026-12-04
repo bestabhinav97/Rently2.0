@@ -1,0 +1,281 @@
+/* Header — vertical sidebar */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 220px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 16px;
+  box-sizing: border-box;
+  background: white;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.08);
+}
+
+/* Logo */
+.logo {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  margin-bottom: 36px;
+  padding: 0 4px;
+}
+
+.logo img {
+  height: 42px;
+  width: auto;
+  max-width: 160px;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.2s ease;
+}
+
+.logo img:hover {
+  transform: scale(1.05);
+}
+
+/* Section label */
+.nav-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-label {
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #a0aec0;
+  letter-spacing: 0.08em;
+  padding: 0 20px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+/* Nav & Menu Items */
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+nav ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+nav ul li a {
+  font-family: "DM Sans", "Roboto", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #4a5568;
+  padding: 12px 20px;
+  text-decoration: none;
+  display: flex; /* Changed to flex to align icon + text */
+  align-items: center;
+  gap: 10px; /* Space between icon and text */
+  border-radius: 12px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+nav ul li a::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(102, 126, 234, 0.1),
+    transparent
+  );
+  transition: left 0.5s ease;
+}
+
+nav ul li a.active {
+  background: var(--brand-primary);
+  color: white;
+}
+
+/* Custom Currency Select Dropdown */
+nav select {
+  font-family: "Inter", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #4a5568;
+  padding: 8px 12px;
+  margin: 8px 20px 0 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background-color: var(--color-bg-page);
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+nav select:focus {
+  border-color: var(--brand-primary);
+}
+
+/* Sidebar footer */
+.sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--brand-primary);
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: "Inter", sans-serif;
+}
+
+.user-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.header-user-name {
+  font-family: "Inter", sans-serif;
+  font-size: 0.95rem; /* Standardized size from previous 20px */
+  font-weight: 600;
+  color: black;
+}
+
+.user-role {
+  font-family: "Inter", sans-serif;
+  font-size: 0.72rem;
+  color: #718096;
+}
+
+/* Footer Action Buttons (Logout & Login text buttons) */
+.sidebar-footer button,
+.sidebar-footer a {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  background: #ef4444;
+  color: white;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: "Inter", sans-serif;
+  font-size: 0.85rem;
+  text-align: center;
+  text-decoration: none;
+  display: block;
+  transition: background 0.2s ease;
+}
+
+.sidebar-footer button:hover {
+  background: #dc2626;
+}
+
+/* If user is logged out, styles for the explicit login fallback link button */
+.sidebar-footer a {
+  background: #10b981; /* Green color accent for Login alternative */
+}
+.sidebar-footer a:hover {
+  background: #059669;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .sidebar {
+    position: sticky;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    gap: 12px;
+  }
+
+  .logo {
+    margin-bottom: 0;
+  }
+
+  .logo img {
+    height: 36px;
+  }
+
+  .nav-section {
+    flex: unset;
+  }
+
+  .nav-label {
+    display: none;
+  }
+
+  nav {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+
+  nav ul {
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  nav select {
+    margin: 0;
+    padding: 6px 10px;
+  }
+
+  .sidebar-footer {
+    margin-left: auto;
+    flex-direction: row;
+    align-items: center;
+    border-top: none;
+    padding-top: 0;
+    gap: 12px;
+  }
+
+  .sidebar-footer button,
+  .sidebar-footer a {
+    width: auto;
+    padding: 8px 16px;
+  }
+
+  .user-details {
+    display: none;
+  }
+}

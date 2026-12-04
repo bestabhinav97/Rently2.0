@@ -1,0 +1,97 @@
+name: rently
+
+services:
+  frontend:
+    image: ${RENTLY_IMAGE_PREFIX:-rently}/frontend:${RENTLY_IMAGE_TAG:-local}
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    init: true
+    read_only: true
+    user: "101:101"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,uid=101,gid=101,mode=1770
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 64m
+    mem_reservation: 16m
+    cpus: 0.25
+    pids_limit: 64
+    stop_grace_period: 15s
+    networks:
+      proxy:
+        aliases: [rently-frontend]
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+
+  backend:
+    image: ${RENTLY_IMAGE_PREFIX:-rently}/backend:${RENTLY_IMAGE_TAG:-local}
+    build:
+      context: ./backend
+    restart: unless-stopped
+    init: true
+    read_only: true
+    user: "1000:1000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      TRUST_PROXY_HOPS: "1"
+      NODE_OPTIONS: --max-old-space-size=256
+      MONGO_URL: ${MONGO_URL:?Set MONGO_URL in .env.production}
+      MONGO_MAX_POOL_SIZE: ${MONGO_MAX_POOL_SIZE:-10}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env.production}
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:?Set CLIENT_ORIGIN in .env.production}
+      STRIPE_TEST_MODE: "true"
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAX_BUFFERED_UPLOADS: ${MAX_BUFFERED_UPLOADS:-1}
+      UPLOAD_DIR: /app/uploads
+      ROOM_DOCUMENT_DIR: /app/storage/room-documents
+      MAINTENANCE_UPLOAD_DIR: /app/storage/maintenance
+    volumes:
+      - type: bind
+        source: ${RENTLY_DATA_DIR:-/var/www/Rently/data}/uploads
+        target: /app/uploads
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${RENTLY_DATA_DIR:-/var/www/Rently/data}/room-documents
+        target: /app/storage/room-documents
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${RENTLY_DATA_DIR:-/var/www/Rently/data}/maintenance
+        target: /app/storage/maintenance
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,uid=1000,gid=1000,mode=1770
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    mem_reservation: 128m
+    cpus: 0.75
+    pids_limit: 128
+    stop_grace_period: 35s
+    networks:
+      proxy:
+        aliases: [rently-backend]
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+
+networks:
+  proxy:
+    external: true
+    name: proxy

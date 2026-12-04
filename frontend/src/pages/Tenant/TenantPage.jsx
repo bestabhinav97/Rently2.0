@@ -11,30 +11,18 @@ export default function TenantPage() {
   const [loading, setLoading] = useState(true);
   const [filterHouse, setFilterHouse] = useState("all");
 
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    fetchAllTenants();
-  }, []);
-  useEffect(() => {
-    console.log("TenantPage MOUNTED");
-    return () => console.log("TenantPage UNMOUNTED");
-  }, []);
-
-  const fetchAllTenants = async () => {
-    try {
-      setLoading(true);
-      const res = await tenantApi.fetchAllTenants();
-      if (res.success) {
-        setTenants(res.data);
-      } else {
-        toast.error(res.data || "Failed to fetch tenants");
-      }
-    } catch (error) {
-      console.log(error);
-      toast.error("Error fetching tenants");
-    } finally {
+    let active = true;
+    tenantApi.fetchAllTenants().then(res => {
+      if (!active) return;
+      if (res.success) { setTenants(res.data); setError(""); }
+      else { setError(res.message); toast.error(res.message); }
       setLoading(false);
-    }
-  };
+    });
+    return () => { active = false; };
+  }, [attempt]);
 
   const handleTrackRent = (tenant) => {
     navigate(`/properties/${tenant.houseId._id}/rent`, {
@@ -60,6 +48,7 @@ export default function TenantPage() {
       </div>
     );
   }
+  if (error) return <div className="page-state" role="alert">{error} <button onClick={() => { setLoading(true); setAttempt(a => a + 1); }}>Retry</button></div>;
   return (
     <div className="tenantsPageContainer">
       <div className="tenantsPageHeader">

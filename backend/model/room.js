@@ -1,5 +1,13 @@
 const mongoose = require("mongoose");
 
+const documentSchema = new mongoose.Schema({
+  name: { type: String, required: true, maxlength: 180 },
+  storageKey: { type: String, required: true },
+  mimeType: { type: String, required: true },
+  size: { type: Number, required: true, min: 1 },
+  uploadedAt: { type: Date, default: Date.now },
+});
+
 const roomSchema = new mongoose.Schema(
   {
     houseId: {
@@ -19,6 +27,7 @@ const roomSchema = new mongoose.Schema(
       type: Number,
       required: [true, "RENT CANNOT BE EMPTY"],
       min: [0, "RENT CANNOT BE NEGATIVE"],
+      validate: { validator: value => Math.abs(value * 100 - Math.round(value * 100)) < 0.00001 && value <= 10000000, message: "Rent must have at most two decimal places and be at most 10000000" },
     },
 
     roomNotes: {
@@ -33,9 +42,10 @@ const roomSchema = new mongoose.Schema(
     },
     tenantId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Tenant",
+      ref: "tenant",
       default: null,
     },
+    documents: { type: [documentSchema], default: [], select: false },
   },
 
   {
@@ -43,7 +53,7 @@ const roomSchema = new mongoose.Schema(
   },
 );
 
-// 🔐 Prevent duplicate rooms per house
+// Prevent duplicate rooms per property.
 roomSchema.index({ houseId: 1, roomNumber: 1 }, { unique: true });
 
 // Pre-hook: This runs AUTOMATICALLY right before a room is deleted
@@ -51,21 +61,14 @@ roomSchema.pre(
   "findOneAndDelete",
   { document: false, query: true },
   async function () {
-    const query = this.getQuery();
-    const roomId = query._id;
+    const existing = await this.model.findOne(this.getFilter());
+    const roomId = existing?._id;
 
     if (roomId) {
       const mongoose = require("mongoose");
 
-      // 1. Clear out all rent records linked to this room
-      await mongoose.model("RentPayment").deleteMany({ roomId });
-
-      // 2. Clear out any tenants living in this room
-      // Note: We use findOneAndDelete for each tenant so THEIR pre-hooks trigger too!
-      const tenants = await mongoose.model("tenant").find({ roomId });
-      for (const tenant of tenants) {
-        await mongoose.model("tenant").findByIdAndDelete(tenant._id);
-      }
+      const tenants = await mongoose.model("tenant").find({ roomId, status: { $ne: "moved-out" } });
+      for (const tenant of tenants) await require("../utils/archiveTenant")(tenant);
     }
   },
 );

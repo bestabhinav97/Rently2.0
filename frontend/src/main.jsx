@@ -1,10 +1,14 @@
-import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
+import "./index.css";
+import "react-toastify/dist/ReactToastify.css";
+import ErrorBoundary from "./components/global/ErrorBoundary";
+import "./responsive.css";
+import "./theme.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
-  <BrowserRouter>
-    <App />
-  </BrowserRouter>,
+  <ErrorBoundary fallback={<div role="alert" className="page-state">Something went wrong. <button onClick={() => window.location.reload()}>Reload page</button></div>}>
+    <BrowserRouter><App /></BrowserRouter>
+  </ErrorBoundary>
 );

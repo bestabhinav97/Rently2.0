@@ -1,42 +1,18 @@
 const multer = require("multer");
 const path = require("path");
-
-// Configure where files are stored
+const fs = require("fs");
+const { randomUUID } = require("crypto");
+const directory = process.env.UPLOAD_DIR || path.join(__dirname, "..", "uploads");
+const extensions = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" };
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, "uploads/");
-  },
-
-  filename: (req, file, cb) => {
-    const uniqueName = Date.now() + "-" + Math.round(Math.random() * 1e9);
-
-    cb(null, uniqueName + path.extname(file.originalname));
-  },
+  destination: (req,file,cb) => { fs.mkdir(directory,{recursive:true},error => cb(error,directory)); },
+  filename: (req,file,cb) => cb(null,randomUUID()+extensions[file.mimetype]),
 });
-
-// Allow only image files
-const fileFilter = (req, file, cb) => {
-  const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
-
-  if (allowedTypes.includes(file.mimetype)) {
-    cb(null, true);
-  } else {
-    cb(
-      new Error("Only JPG, JPEG, PNG and WEBP image files are allowed"),
-      false,
-    );
-  }
-};
-
-// Create multer instance
-const upload = multer({
+module.exports = multer({
   storage,
-  fileFilter,
-
-  limits: {
-    files: 3, // max 3 images
-    fileSize: 5 * 1024 * 1024, // 5MB per image
+  fileFilter: (req,file,cb) => {
+    if (!extensions[file.mimetype]) return cb(Object.assign(new Error("Only JPG, JPEG, PNG and WEBP images are allowed"),{statusCode:400}));
+    cb(null,true);
   },
+  limits:{files:3,fileSize:5*1024*1024},
 });
-
-module.exports = upload;
