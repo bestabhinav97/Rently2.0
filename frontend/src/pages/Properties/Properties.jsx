@@ -1,3 +1,4 @@
+import { Action, PageHeader } from "../../components/global/RentalUI";
 import { useParams, Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import "./Properties.css";
@@ -99,40 +100,9 @@ function Properties() {
 
   return (
     <div className="properties-container">
-      {/* ── Page Header ── */}
-      <div className="properties-page-header">
-        <div className="properties-header-left">
-          <h1>Your Properties</h1>
-          <p className="properties-subtitle">
-            Your portfolio at a glance. Open a property to manage rooms and records.
-          </p>
-        </div>
-
-        <div className="properties-header-right">
-          <div className="stat-pill">
-            <span className="stat-pill-number">{houses.length}</span>
-            <span className="stat-pill-label">Properties</span>
-          </div>
-          <div className="stat-pill">
-            <span className="stat-pill-number">{totalRooms}</span>
-            <span className="stat-pill-label">Total Rooms</span>
-          </div>
-          <div className="stat-pill">
-            <span className="stat-pill-number">{totalTenants}</span>
-            <span className="stat-pill-label">Occupied</span>
-          </div>
-          {/* LEAVE AS IS: add-property-btn is already a perfect match for our tour hook! */}
-          <button
-            className="add-property-btn"
-            onClick={() => setIsModalOpen(true)}
-          >
-            <span aria-hidden="true" className="add-property-btn-icon">+</span>
-            Add Property
-          </button>
-        </div>
-      </div>
-
-      {/* ── Filter Bar ── */}
+      <PageHeader title="Properties">
+        <Action primary className="add-property-btn" onClick={() => setIsModalOpen(true)}>Add property</Action>
+      </PageHeader>
       <div className="properties-filter-bar">
         <div className="search-wrap">
           <svg className="search-icon" viewBox="0 0 20 20" fill="none">
@@ -164,7 +134,7 @@ function Properties() {
           onChange={(e) => setFilterType(e.target.value)}
           className="filter-select"
         >
-          <option value="all">All Types</option>
+          <option value="all">All types</option>
           <option value="house">House</option>
           <option value="apartment">Apartment</option>
         </select>
@@ -174,15 +144,15 @@ function Properties() {
           onChange={(e) => setSortBy(e.target.value)}
           className="filter-select"
         >
-          <option value="name">Sort: Name</option>
-          <option value="address">Sort: Address</option>
-          <option value="type">Sort: Type</option>
-          <option value="rooms">Sort: Rooms</option>
+          <option value="name">Sort by name</option>
+          <option value="address">Sort by address</option>
+          <option value="type">Sort by type</option>
+          <option value="rooms">Sort by rooms</option>
         </select>
       </div>
 
       {/* ── House List ── */}
-      {!loading && !error && houses.length > 0 && <p className="properties-results" role="status">Showing {filteredAndSortedHouses.length} of {houses.length} {houses.length === 1 ? "property" : "properties"}</p>}
+      {!loading && !error && houses.length > 0 && <p className="properties-results" role="status">Showing {filteredAndSortedHouses.length} of {houses.length} {houses.length === 1 ? "property" : "properties"} · {totalTenants} of {totalRooms} rooms occupied</p>}
       {loading && <p role="status">Loading properties...</p>}
       {error && <p role="alert">{error} <button onClick={() => setAttempt(a => a + 1)}>Retry</button></p>}
       {!loading && !error && filteredAndSortedHouses.length === 0 && <p className="empty-state-text">{houses.length ? "No properties match your filters." : "Add your first property to get started."}</p>}
@@ -197,12 +167,12 @@ function Properties() {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title="Add Property"
+        title="Add property"
       >
         <div className="add-property-modal">
           <form className="modal-form" onSubmit={handleSubmit}>
             <div className="form-field">
-              <label htmlFor="houseName">Property Name</label>
+              <label htmlFor="houseName">Property name</label>
               <input
                 type="text"
                 id="houseName"
@@ -225,7 +195,7 @@ function Properties() {
 
             <div className="form-field">
               <div className="label-row">
-                <label>Property Type</label>
+                <label>Property type</label>
                 <span
                   className="help-icon"
                   onMouseEnter={() => setShowHelp(true)}
@@ -271,7 +241,7 @@ function Properties() {
             </div>
 
             <button type="submit" className="modal-submit-btn" disabled={busy}>
-              Add Property
+              Add property
             </button>
           </form>
         </div>

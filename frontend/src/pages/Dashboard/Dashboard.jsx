@@ -10,12 +10,9 @@ import DashboardHeader from "../../components/Dashboard/DashboardHeader";
 import StatsGrid from "../../components/Dashboard/StatsGrid";
 import RentOverview from "../../components/Dashboard/RentOverview";
 import RecentTenants from "../../components/Dashboard/RecentTenants";
-import RentStatusBreakdown from "../../components/Dashboard/RentStatusBreakdown";
-import "./Dashboard.css";
 
 function Dashboard() {
   const { userData } = useContext(AuthContext);
-  const currency = "INR";
 
   const [houses, setHouses] = useState([]);
   const [tenants, setTenants] = useState([]);
@@ -41,7 +38,7 @@ function Dashboard() {
         if ([housesRes, tenantsRes, rentRes, roomsRes].some(res => !res.success)) throw new Error("Unable to load dashboard data");
         setHouses(housesRes.data);
         if (tenantsRes.success) setTenants(tenantsRes.data);
-        if (rentRes.success) setRentStats(rentRes.data.statistics);
+        if (rentRes.success) setRentStats({ ...rentRes.data.statistics, records: rentRes.data.records });
         if (roomsRes.success) setRooms(roomsRes.data);
       } catch (error) {
         setError(error.message);
@@ -54,37 +51,30 @@ function Dashboard() {
     fetchAll();
   }, [attempt]);
 
-  if (loading) {
-    return (
-      <div className="dashboard-container">
-        <div className="dashboard-loading">
-          <div className="loading-spinner" />
-          <p>Loading dashboard…</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) return <div className="page-state" role="alert">{error} <button onClick={() => setAttempt(a => a + 1)}>Retry</button></div>;
+  const now = new Date();
+  const records = rentStats?.records ?? [];
+  const month = records.filter(bill =>
+    bill.year === now.getFullYear() && bill.month === now.getMonth() + 1
+  );
+  const overdue = records.filter(bill => bill.status === "overdue");
 
   return (
-    <div className="dashboard-container">
-      <DashboardHeader firstName={userData?.firstName} />
-
-      <StatsGrid
-        housesCount={houses.length}
-        rooms={rooms}
-        tenantsCount={tenants.length}
-        rentStats={rentStats}
-        currency={currency}
-      />
-
-      <RentOverview rentStats={rentStats} currency={currency} />
-
-      <div className="dashboard-bottom-grid">
-        <RecentTenants tenants={tenants} />
-        <RentStatusBreakdown rentStats={rentStats} />
-      </div>
+    <div className="rent-page">
+      <DashboardHeader user={userData} now={now} overdue={overdue} error={error} />
+      {loading ? (
+        <p role="status">Loading dashboard…</p>
+      ) : error ? (
+        <div className="page-state" role="alert">
+          {error}
+          <button className="primary-action" onClick={() => setAttempt(a => a + 1)}>Retry</button>
+        </div>
+      ) : (
+        <>
+          <RentOverview month={month} overdue={overdue} rentStats={rentStats} tenants={tenants} />
+          <StatsGrid housesCount={houses.length} rooms={rooms} tenantsCount={tenants.length} />
+          <RecentTenants tenants={tenants} />
+        </>
+      )}
     </div>
   );
 }

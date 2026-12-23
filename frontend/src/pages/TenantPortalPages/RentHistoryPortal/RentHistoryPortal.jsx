@@ -1,11 +1,10 @@
 import MovedOutNotice from "../../../components/DashBoardTenantPortal/MovedOutNotice";
 import { request } from "../../../api/client";
 import { useEffect, useState } from "react";
-import { Wallet, Receipt, CalendarCheck, AlertTriangle } from "lucide-react";
-import RentSummaryCard from "../../../components/RentHistoryPortal/RentSummarCard";
+import { PageHeader, MonthlyLedger } from "../../../components/global/RentalUI";
 import RentHistoryRow from "../../../components/RentHistoryPortal/RentHistoryRow";
 import { formatCurrency } from "../../../utils/currency";
-import "./RentHistoryPortal.css";
+
 
 function RentHistoryPortal() {
   const [movedOut, setMovedOut] = useState(false);
@@ -45,8 +44,7 @@ function RentHistoryPortal() {
 
   if (loading) {
     return (
-      <div className="dashboard-loading">
-        <div className="loading-spinner" />
+      <div className="page-state" role="status">
         <p>Loading your rent history…</p>
       </div>
     );
@@ -72,36 +70,11 @@ function RentHistoryPortal() {
     <div className="dashboard-container">
       {movedOut && <MovedOutNotice />}
 
-      <div className="stats-grid rent-stats-grid">
-        <RentSummaryCard
-          icon={<Wallet />}
-          iconClass="stat-icon-purple"
-          value={formatCurrency(totalPaid, currency)}
-          label="Total Paid"
-        />
-        <RentSummaryCard
-          icon={<Receipt />}
-          iconClass="stat-icon-cyan"
-          value={paymentsMade}
-          label="Payments Made"
-        />
-        <RentSummaryCard
-          icon={<CalendarCheck />}
-          iconClass="stat-icon-green"
-          value={onTime}
-          label="Paid On Time"
-        />
-        <RentSummaryCard
-          icon={<AlertTriangle />}
-          iconClass="stat-icon-orange"
-          value={outstanding}
-          label="Outstanding"
-        />
-      </div>
-
+      <PageHeader title="Payment history" />
       <div className="dashboard-card">
-        <h2 className="section-title">Payment History</h2>
-
+        {!error && <p className="summary-line">
+          <strong>{formatCurrency(totalPaid, currency)} paid</strong> · {paymentsMade} payments · {onTime} on time · {outstanding} outstanding
+        </p>}
         {error && <p role="alert" className="empty-state-text">{error} <button onClick={() => setAttempt(a => a + 1)}>Retry</button></p>}
 
         {!error && entries.length === 0 && (
@@ -110,12 +83,12 @@ function RentHistoryPortal() {
 
         {!error && entries.length > 0 && (
           <div className="rent-history-list">
-            {entries.map((entry) => (
+            <MonthlyLedger entries={entries} getDate={entry => entry.paidAt || entry.createdAt}>{entry => (
               <RentHistoryRow
                 key={entry._id?.$oid || entry._id}
                 entry={entry}
               />
-            ))}
+            )}</MonthlyLedger>
           </div>
         )}
       </div>

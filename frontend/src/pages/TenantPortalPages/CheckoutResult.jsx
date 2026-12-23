@@ -1,3 +1,4 @@
+import { PageHeader } from "../../components/global/RentalUI";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { request, json } from "../../api/client";
@@ -20,7 +21,7 @@ export default function CheckoutResult({ cancelled = false }) {
   }, [sessionId, cancelled, attempt]);
   const paid = result?.success && result.data.status === "succeeded";
   return <div className="dashboard-container"><div className="dashboard-card">
-    <h1>{paid ? "Payment complete" : cancelled ? "Checkout cancelled" : "Payment status"}</h1>
+    <PageHeader title={paid ? "Payment complete" : cancelled ? "Checkout cancelled" : "Payment status"} />
     <p role="status">{!result ? "Checking your payment..." : !result.success ? result.message : paid ? `Your rent payment${result.data.amount ? ` of ${formatCurrency(result.data.amount, result.data.currency)}` : ""} has been recorded.` : result.data.status === "pending" ? "Your payment is processing. This page updates automatically." : "No payment was collected. You can try again from your dashboard."}</p>
     {result && !result.success && <button className="btn primary" onClick={() => { setResult(null); setAttempt(a => a + 1); }}>Retry</button>}
     <div className="room-manager-actions"><Link to="/tenantPortal/tenant-dashboard">Return to dashboard</Link><Link to="/tenantPortal/rent-history">Payment history and receipts</Link></div>

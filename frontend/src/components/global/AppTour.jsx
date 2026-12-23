@@ -3,51 +3,51 @@ const steps = [
     {
       target: ".tour-greeting",
       content:
-        "Welcome to your rental manager! Let's get you familiar with your new command center.",
+        "Here you can review rent and occupancy.",
       placement: "bottom",
-      title: "Welcome Screen",
+      title: "Welcome",
       disableBeacon: true,
     },
     {
       target: ".stats-grid",
       content:
-        "This grid calculates your active units, total tenants, and real-time occupancy percentages instantly.",
+        "Check how many rooms are occupied and how much rent they bring in.",
       placement: "bottom",
-      title: "Portfolio Overview",
+      title: "Portfolio overview",
     },
     {
       target: ".rent-overview-card",
       content:
-        "Track cash collection, outstanding rent balances, and partial invoices across your scheduled bills right here.",
+        "Compare this month’s payments with outstanding balances.",
       placement: "top",
-      title: "Revenue Metrics",
+      title: "Rent collection",
     },
     {
       target: ".tour-sidebar-tenants",
       content:
-        "Let's check out where your lease allocations live. Moving to your Tenant Directory next...",
+        "Open Tenants to find a resident or track their rent.",
       placement: "right",
-      title: "Navigating to Tenants",
+      title: "Tenants",
     },
     {
       target: ".tour-tenant-view",
-      content: "Here is your central directory for active occupancies.",
+      content: "Filter by property to see who lives in each room.",
       placement: "bottom",
-      title: "Tenant Profiles",
+      title: "Tenant profiles",
     },
     {
       target: ".tour-sidebar-properties",
       content:
-        "Finally, let's see how you control your actual physical real estate assets. Moving to Properties...",
+        "Manage rooms and photos from Properties.",
       placement: "right",
-      title: "Navigating to Properties",
+      title: "Properties",
     },
     {
       target: ".add-property-btn",
       content:
-        "You are ready to scale! Click this button to register a new property.",
+        "Choose Add property to register a home.",
       placement: "top",
-      title: "Add Your First Property",
+      title: "Add your first property",
     },
   ];
 
@@ -159,7 +159,7 @@ export default function AppTour({
       showSkipButton={true}
       disableOverlayClose={true}
       callback={handleJoyrideCallback}
-      styles={{ options: { primaryColor: "#8b5cf6", zIndex: 10000 } }}
+      styles={{ options: { primaryColor: "#1E5B45", zIndex: 10000 } }}
     />
   );
 }

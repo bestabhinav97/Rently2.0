@@ -1,5 +1,4 @@
 import { useState } from "react";
-import "./AddTenantModal.css";
 import tenantApi from "../../api/tenantApi";
 import { toast } from "react-toastify";
 
@@ -64,7 +63,7 @@ function AddTenantModal({ closeAddTenantModal, roomInfo, houseId, setTenant }) {
       try {
         const res = await tenantApi.createTenant(newTenant);
         if (res.success) {
-          toast.success("TENANT ADDED SUCCESSFULLY");
+          toast.success("Tenant added successfully");
           setTenant(res.data);
           closeAddTenantModal(); // Only close on a completely successful API write
         } else {
@@ -92,7 +91,7 @@ function AddTenantModal({ closeAddTenantModal, roomInfo, houseId, setTenant }) {
       <div className="addTenantModalBody">
         <form onSubmit={handleSubmit} noValidate>
           <div className="form-group">
-            <label htmlFor="tenantFirstName">First Name: </label>
+            <label htmlFor="tenantFirstName">First name: </label>
             <input
               type="text"
               id="tenantFirstName"
@@ -108,7 +107,7 @@ function AddTenantModal({ closeAddTenantModal, roomInfo, houseId, setTenant }) {
           </div>
 
           <div className="form-group">
-            <label htmlFor="tenantLastName">Last Name: </label>
+            <label htmlFor="tenantLastName">Last name: </label>
             <input
               type="text"
               id="tenantLastName"
@@ -140,7 +139,7 @@ function AddTenantModal({ closeAddTenantModal, roomInfo, houseId, setTenant }) {
           </div>
 
           <div className="form-group">
-            <label htmlFor="tenantPhoneNumber">Phone Number: </label>
+            <label htmlFor="tenantPhoneNumber">Phone number: </label>
             <input
               type="tel"
               id="tenantPhoneNumber"
@@ -156,7 +155,7 @@ function AddTenantModal({ closeAddTenantModal, roomInfo, houseId, setTenant }) {
           </div>
 
           <div className="form-group">
-            <label htmlFor="tenantDOB">Date of Birth: </label>
+            <label htmlFor="tenantDOB">Date of birth: </label>
             <input
               type="date"
               id="tenantDOB"
@@ -170,7 +169,7 @@ function AddTenantModal({ closeAddTenantModal, roomInfo, houseId, setTenant }) {
           </div>
 
           <div className="form-group">
-            <label htmlFor="tenantMoveInDate">Move In Date: </label>
+            <label htmlFor="tenantMoveInDate">Move-in date: </label>
             <input
               type="date"
               id="tenantMoveInDate"
@@ -186,7 +185,7 @@ function AddTenantModal({ closeAddTenantModal, roomInfo, houseId, setTenant }) {
           </div>
 
           <button type="submit" className="submit-btn" disabled={busy}>
-            SUBMIT
+            Add tenant
           </button>
         </form>
       </div>

@@ -55,7 +55,7 @@ function AppRoutes() {
       </Route>
       <Route path="*" element={<Navigate to={userData ? home : "/login"} replace />} />
     </Routes>
-    <ToastContainer position="top-right" autoClose={3000} />
+    {!userData && <ToastContainer autoClose={3000} icon={false} hideProgressBar />}
     {!userData && <Footer />}
   </>;
 }

@@ -1,5 +1,6 @@
+import { PageHeader, ListRow, MonthlyLedger, Status, Action } from "../../components/global/RentalUI";
 import { useState } from "react";
-import { Receipt, RefreshCw, Download, Wallet, Clock, CheckCircle2 } from "lucide-react";
+import { Download } from "lucide-react";
 import useLedger from "../../hooks/useLedger";
 import { API_BASE } from "../../api/client";
 import { formatCurrency } from "../../utils/currency";
@@ -25,17 +26,21 @@ export default function LandlordRentHistory() {
   }
   const collected = result?.summary.collected || [];
   return <div className="ledger-page">
-    <div className="ledger-heading"><div><p className="ledger-eyebrow">PAYMENT LEDGER</p><h1><Receipt size={26} />Rent history</h1><p>Review payments across your properties and download completed payment receipts.</p></div><button className="action-secondary" onClick={refresh} disabled={loading}><RefreshCw size={16} />Refresh</button></div>
-    <div className="ledger-summary"><div className="ledger-summary-card"><span><Wallet size={17} />Rent collected</span><strong>{collected.length ? collected.map(total => <span key={total.currency}>{formatCurrency(total.amount, total.currency)}</span>) : formatCurrency(0)}</strong><small>Completed payments in this view</small></div><div className="ledger-summary-card"><span><CheckCircle2 size={17} />Completed payments</span><strong>{result?.summary.counts.succeeded || 0}</strong><small>Manual and online payments</small></div><div className="ledger-summary-card"><span><Clock size={17} />Pending payments</span><strong>{result?.summary.counts.pending || 0}</strong><small>Checkout attempts awaiting completion</small></div></div>
+    <PageHeader title="Rent history">
+      <Action onClick={refresh} disabled={loading}>Refresh</Action>
+    </PageHeader>
+    {result && <p className="summary-line">
+      <strong className="ledger-summary-card">{collected.length ? collected.map(total => formatCurrency(total.amount, total.currency)).join(", ") : formatCurrency(0)} collected</strong>
+      {" · "}{result.summary.counts.succeeded || 0} completed · {result.summary.counts.pending || 0} pending
+    </p>}
     <section className="ledger-panel" aria-label="Rent payment history"><div className="ledger-filters"><label className="ledger-search">Search payments<input type="search" value={filters.search} onChange={event => change("search", event.target.value)} placeholder="Tenant, property or room" maxLength={120} /></label><label>Property<select aria-label="Property" value={filters.houseId} onChange={event => change("houseId", event.target.value)}><option value="">All properties</option>{result?.properties.map(house => <option key={house._id} value={house._id}>{house.name}</option>)}</select></label><label>Status<select aria-label="Status" value={filters.status} onChange={event => change("status", event.target.value)}><option value="">All statuses</option>{Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label><label>Payment method<select aria-label="Payment method" value={filters.method} onChange={event => change("method", event.target.value)}><option value="">All methods</option><option value="manual">Manual</option><option value="stripe">Online</option></select></label><label>From date<input type="date" value={filters.from} onChange={event => change("from", event.target.value)} max={filters.to || undefined} /></label><label>To date<input type="date" value={filters.to} onChange={event => change("to", event.target.value)} min={filters.from || undefined} /></label><button className="action-secondary" onClick={() => setFilters(initial)}>Reset filters</button></div>
-      <p className="ledger-hint ledger-room-filter">Dates refer to payment activity. Pending, failed and cancelled attempts are excluded from rent collected. Manual entries show the current amount recorded for each bill.</p>
       {receiptError && <p className="ledger-error ledger-room-filter" role="alert">{receiptError}</p>}
-      {loading ? <p className="ledger-empty" role="status">Loading payment history...</p> : error ? <div className="ledger-empty ledger-error" role="alert">{error}<button className="action-secondary" onClick={refresh}>Retry</button></div> : !result?.data.length ? <div className="ledger-empty"><Receipt size={32} /><h2>No payments found</h2><p>{Object.entries(filters).some(([key, value]) => key !== "page" && value) ? "Try adjusting your filters." : "Recorded rent payments will appear here."}</p></div> : <div className="rent-ledger-list">{result.data.map(payment => <article className="rent-ledger-row" key={payment._id}>
-        <div className="rent-ledger-person"><h2>{payment.tenantName}</h2><p>{payment.houseName} · Room {payment.roomNumber || "—"}</p><small>{payment.month && payment.year ? new Date(payment.year, payment.month - 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }) : "Rent payment"}</small></div>
+      {loading ? <p className="ledger-empty" role="status">Loading payment history...</p> : error ? <div className="ledger-empty ledger-error" role="alert">{error}<button className="action-secondary" onClick={refresh}>Retry</button></div> : !result?.data.length ? <div className="ledger-empty"><h2>No payments found</h2><p>{Object.entries(filters).some(([key, value]) => key !== "page" && value) ? "Try adjusting your filters." : "Recorded rent payments will appear here."}</p></div> : <div className="rent-ledger-list"><MonthlyLedger entries={result.data} getDate={payment => payment.date}>{payment => <ListRow as="article" className="rent-ledger-row" key={payment._id}>
+        <div className="rent-ledger-person"><h2>{payment.tenantName}</h2><p>{payment.houseName} · Room {payment.roomNumber || "—"}</p><small>Rent for {payment.month && payment.year ? new Date(payment.year, payment.month - 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }) : "unspecified period"}</small></div>
         <div className="rent-ledger-date"><span>{payment.date ? new Date(payment.date).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—"}</span><small>{payment.method === "manual" ? "Manual payment" : "Online payment"}</small></div>
-        <div className="rent-ledger-amount"><strong>{formatCurrency(payment.amount, payment.currency)}</strong><span className={`ledger-badge ledger-badge--${payment.status}`}>{statuses[payment.status]}</span></div>
+        <div className="rent-ledger-amount"><strong>{formatCurrency(payment.amount, payment.currency)}</strong><Status value={payment.status}>{statuses[payment.status]}</Status></div>
         <div className="rent-ledger-receipt">{payment.status === "succeeded" ? <button className="action-secondary" disabled={!!busy} aria-label={`Download receipt for ${payment.tenantName}`} onClick={() => receipt(payment._id)}><Download size={14} />{busy === payment._id ? "Downloading..." : "Receipt"}</button> : <span className="ledger-hint">Receipt after payment</span>}</div>
-      </article>)}</div>}
+      </ListRow>}</MonthlyLedger></div>}
       <LedgerPagination pagination={result?.pagination} loading={loading} onPage={page => setFilters(previous => ({ ...previous, page }))} />
     </section>
   </div>;

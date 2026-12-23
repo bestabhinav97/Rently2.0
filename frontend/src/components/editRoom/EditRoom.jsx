@@ -1,4 +1,3 @@
-import "./editRoom.css";
 import RoomList from "./RoomList";
 import EditRoomOption from "./EditRoomOption";
 

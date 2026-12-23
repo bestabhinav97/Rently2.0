@@ -10,7 +10,7 @@ const invalidLink = "This reset link is invalid or has expired. Please request a
 const hash = token => createHash("sha256").update(token).digest("hex");
 const tokenQuery = token => {
   if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) throw httpError(400, invalidLink);
-  return { passwordResetHash: hash(token), passwordResetExpires: { $gt: new Date() } };
+  return { isDemo: { $ne: true }, passwordResetHash: hash(token), passwordResetExpires: { $gt: new Date() } };
 };
 exports.requestReset = async (req, res, next) => {
   try {
@@ -18,7 +18,7 @@ exports.requestReset = async (req, res, next) => {
     if (!validator.isEmail(email)) throw httpError(400, "Enter a valid email address");
     mail.assertConfigured();
     const token = randomBytes(32).toString("hex"), digest = hash(token);
-    const user = await User.findOneAndUpdate({ email }, { $set: {
+    const user = await User.findOneAndUpdate({ email, isDemo: { $ne: true } }, { $set: {
       passwordResetHash: digest, passwordResetExpires: new Date(Date.now() + 30 * 60 * 1000),
     } });
     // Delivery happens outside the response, so SMTP timing/failure cannot reveal accounts.

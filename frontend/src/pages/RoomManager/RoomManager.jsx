@@ -1,6 +1,6 @@
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { ArrowLeft, DoorOpen, Wallet, Users, Trash2, ArrowUpRight } from "lucide-react";
+import { PageHeader, Status } from "../../components/global/RentalUI";
 import { toast } from "react-toastify";
 import houseApi from "../../api/houseApi";
 import tenantApi from "../../api/tenantApi";
@@ -46,16 +46,20 @@ export default function RoomManager() {
   if (loading) return <p role="status" className="page-state">Loading room...</p>;
   if (error) return <div role="alert" className="page-state">{error} <button onClick={() => { setLoading(true); setAttempt(a => a + 1); }}>Retry</button> <Link to="/properties">Properties</Link></div>;
   return <div className="room-manager-page">
-    <nav className="room-breadcrumb" aria-label="Room navigation"><Link to={`/properties/${houseId}`}><ArrowLeft size={15} />Back to property</Link><span>/</span><span>{property?.name || "Property"}</span></nav>
-    <div className="room-page-heading"><div><p className="room-page-eyebrow">ROOM MANAGEMENT</p><div><h1>Room {roomInfo.roomNumber}</h1><span className={`room-status ${!tenant ? "room-status--vacant" : ""}`}>{tenant ? "Occupied" : "Vacant"}</span></div><p>{property?.address || "Manage room details, tenancy and documents in one place."}</p></div>
-      <div className="room-heading-actions"><Link className="action-secondary" to={`/maintenance?roomId=${roomId}`}>Maintenance<ArrowUpRight size={14} /></Link><button className="action-primary" disabled={!tenant} title={!tenant ? "Add a tenant to track their rent" : undefined} onClick={() => navigate(`/properties/${houseId}/rent`, { state: { tenantId: tenant._id } })}><Wallet size={16} />Track rent<ArrowUpRight size={14} /></button></div>
+    <nav className="room-breadcrumb" aria-label="Room navigation"><Link to={`/properties/${houseId}`}>Back to property</Link><span>/</span><span>{property?.name || "Property"}</span></nav>
+    <PageHeader title={`Room ${roomInfo.roomNumber}`}>
+      <div className="room-heading-actions"><Link className="action-secondary" to={`/maintenance?roomId=${roomId}`}>Maintenance</Link><button className="action-primary" disabled={!tenant} title={!tenant ? "Add a tenant to track their rent" : undefined} onClick={() => navigate(`/properties/${houseId}/rent`, { state: { tenantId: tenant._id } })}>Track rent</button></div>
+    </PageHeader>
+    <div className="room-page-heading">
+      <Status value={tenant ? "occupied" : "vacant"} />
+      <p>{property?.address}</p>
     </div>
-    <div className="room-summary"><div><span><Wallet size={18} /></span><div><p>Monthly base rent</p><strong>{formatCurrency(roomInfo.roomRent)}</strong></div></div><div><span><DoorOpen size={18} /></span><div><p>Current tenant</p><strong>{tenant ? `${tenant.firstName} ${tenant.lastName}` : "Ready for a new tenant"}</strong></div></div><div><span><Users size={18} /></span><div><p>Household size</p><strong>{tenant ? 1 + (tenant.livingWith?.length || 0) : 0}<small> {tenant && !tenant.livingWith?.length ? "person" : "people"}</small></strong></div></div></div>
+    <div className="room-summary"><div><div><p>Monthly base rent</p><strong>{formatCurrency(roomInfo.roomRent)}</strong></div></div><div><div><p>Current tenant</p><strong>{tenant ? `${tenant.firstName} ${tenant.lastName}` : "Ready for a new tenant"}</strong></div></div><div><div><p>Household size</p><strong>{tenant ? 1 + (tenant.livingWith?.length || 0) : 0}<small> {tenant && !tenant.livingWith?.length ? "person" : "people"}</small></strong></div></div></div>
     <div className="room-manager-grid"><div className="room-manager-column">
       <RoomDetails key={roomId} roomInfo={roomInfo} tenant={tenant} onUpdate={setRoomInfo} />
       <TenantDetails houseId={houseId} roomInfo={roomInfo} tenant={tenant} setTenant={updateTenant} />
       {tenant && <LivingWith key={tenant._id} tenant={tenant} setTenant={setTenant} />}
     </div><div className="room-manager-column"><RoomDocuments key={`documents-${roomId}`} roomId={roomId} /></div></div>
-    <section className="room-manager-danger"><div><h2>Delete this room</h2><p>Room documents will be removed. Tenant payment history and receipts are preserved.</p></div><button className="action-danger" disabled={busy} onClick={deleteRoom}><Trash2 size={15} />{busy ? "Deleting..." : "Delete room"}</button></section>
+    <section className="room-manager-danger"><div><h2>Delete this room</h2><p>Room documents will be removed. Tenant payment history and receipts are preserved.</p></div><button className="action-danger" disabled={busy} onClick={deleteRoom}>{busy ? "Deleting..." : "Delete room"}</button></section>
   </div>;
 }

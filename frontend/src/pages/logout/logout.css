@@ -1,1 +1,2 @@
-.logout-result { width:100%; }.logout-result .auth-notice { margin-bottom:18px; }.logout-result .auth-back { display:flex; }
+.logout-result { display: grid; justify-items: start; }
+.logout-result .auth-result-icon { background: transparent; color: var(--green); }

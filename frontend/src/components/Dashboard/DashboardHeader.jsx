@@ -1,28 +1,18 @@
+import { CalendarDays } from "lucide-react";
+import { PageHeader } from "../global/RentalUI";
+import TopBar from "../global/TopBar";
 
-function DashboardHeader({ firstName }) {
-  const greeting = () => {
-    const h = new Date().getHours();
-    if (h < 12) return "Good morning";
-    if (h < 18) return "Good afternoon";
-    return "Good evening";
-  };
-
-  const currentMonth = new Date().toLocaleString("default", {
-    month: "long",
-    year: "numeric",
-  });
+export default function DashboardHeader({ user, now, overdue, error }) {
+  const hour = now.getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const month = now.toLocaleString("default", { month: "long", year: "numeric" });
 
   return (
-    <div className="dashboard-header">
-      <div>
-        <h1 className="dashboard-greeting tour-greeting">
-          {greeting()}
-          {firstName ? `, ${firstName}` : ""}
-        </h1>
-        <p className="dashboard-date">{currentMonth}</p>
-      </div>
-    </div>
+    <>
+      <TopBar title="Dashboard" user={user} overdue={overdue} error={error} />
+      <PageHeader className="tour-greeting" title={user?.firstName ? greeting + ", " + user.firstName : greeting}>
+        <span><CalendarDays size={18} />{month}</span>
+      </PageHeader>
+    </>
   );
 }
-
-export default DashboardHeader;

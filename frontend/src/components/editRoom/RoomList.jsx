@@ -1,5 +1,4 @@
 import RoomCard from "./RoomCard";
-import "./roomList.css";
 
 function RoomList({ rooms, houseDetails }) {
   return (

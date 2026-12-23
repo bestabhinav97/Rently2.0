@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { DoorOpen, Pencil, Check, X } from "lucide-react";
-import "./roomDetails.css";
 import houseApi from "../../api/houseApi";
 import { toast } from "react-toastify";
 import { formatCurrency } from "../../utils/currency";
@@ -19,7 +18,7 @@ export default function RoomDetails({ roomInfo, tenant, onUpdate }) {
     setBusy(false);
   }
   return <section className="room-details-panel" aria-busy={busy}>
-    <div className="surface-heading"><span><DoorOpen size={18} /></span><div><h2>Room details</h2><p>The essentials for this space.</p></div></div>
+    <div className="surface-heading"><span><DoorOpen size={18} /></span><div><h2>Room details</h2></div></div>
     {Object.entries(labels).map(([field, label]) => <div className="room-detail-row" key={field}>{editing === field ? <form className="room-inline-form" onKeyDown={event => { if (event.key === "Escape" && !busy) { event.preventDefault(); setEditing(""); setError(""); } }} onSubmit={event => { event.preventDefault(); save(field); }}>
       <label htmlFor={`edit-${field}`}>{label}</label>
       {field === "roomNotes" ? <textarea id={`edit-${field}`} rows={3} autoFocus value={draft} disabled={busy} onChange={e => setDraft(e.target.value)} /> : <input id={`edit-${field}`} type={field === "roomRent" ? "number" : "text"} step={field === "roomRent" ? "0.01" : undefined} min={field === "roomRent" ? "0" : undefined} autoFocus value={draft} disabled={busy} onChange={e => setDraft(e.target.value)} />}

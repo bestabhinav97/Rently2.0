@@ -99,9 +99,9 @@ export default function PaymentSection() {
     <section className="s-section">
       <div className="s-section__head">
         <div>
-          <h2 className="s-section__title">Payment Settings</h2>
+          <h2 className="s-section__title">Payment settings</h2>
           <p className="s-section__sub">
-            Manage payouts and financial routing configurations
+            Connect a Stripe account to receive online rent payments.
           </p>
         </div>
 
@@ -124,9 +124,7 @@ export default function PaymentSection() {
           )}
         </div>
 
-        <p className="s-stripe-card__description">
-          Receive direct rental transfers securely via Stripe Connect.
-        </p>
+
 
         {error && (
           <div className="s-stripe-card__error">
@@ -145,7 +143,7 @@ export default function PaymentSection() {
               {loading ? (
                 <span className="s-spinner" />
               ) : (
-                "Connect Stripe Account"
+                "Connect Stripe account"
               )}
             </button>
           ) : (
@@ -159,7 +157,7 @@ export default function PaymentSection() {
                   <span className="s-spinner" />
                 ) : (
                   <>
-                    Manage Stripe Account{" "}
+                    Manage Stripe account{" "}
                     <Icon d={ICONS.externalLink} size={14} />
                   </>
                 )}

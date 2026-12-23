@@ -2,8 +2,6 @@ import { useState } from "react";
 import userApi from "../../api/userApi";
 import Field from "./Field";
 import SaveBar from "./SaveBar";
-import Icon from "./Icon";
-import { ICONS } from "./icons";
 
 export default function ProfileSection({ userData, setUserData }) {
   const safeUser = userData ?? {};
@@ -94,14 +92,14 @@ export default function ProfileSection({ userData, setUserData }) {
             value={form.firstName}
             onChange={update("firstName")}
             placeholder="First name"
-            icon={<Icon d={ICONS.user} size={16} />}
+
           />
           <Field
             label="Last name"
             value={form.lastName}
             onChange={update("lastName")}
             placeholder="Last name"
-            icon={<Icon d={ICONS.user} size={16} />}
+
           />
         </div>
         <Field
@@ -109,7 +107,7 @@ export default function ProfileSection({ userData, setUserData }) {
           value={form.email}
           onChange={update("email")}
           placeholder="you@example.com"
-          icon={<Icon d={ICONS.mail} size={16} />}
+
         />
       </div>
 

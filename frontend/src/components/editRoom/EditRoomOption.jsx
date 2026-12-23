@@ -1,4 +1,3 @@
-import "./editRoomOptions.css";
 import AddRoomModal from "./AddRoomModal";
 import { useState } from "react";
 import Modal from "../global/Modal";
@@ -12,8 +11,8 @@ function EditRoomOption({ houseDetails, addRoom, rooms }) {
   return (
     <div className="edit-room-options-div">
       <p className="edit-room-options-div__heading">
-        Rooms
-        <span >
+        Rooms{" "}
+        <span>
           {rooms.length}
         </span>
       </p>
@@ -40,7 +39,7 @@ function EditRoomOption({ houseDetails, addRoom, rooms }) {
 
       {addRoomModal && (
         <Modal
-          title="Add New Room"
+          title="Add room"
           onClose={() => setAddRoomModal(false)}
           isOpen={addRoomModal}
         >

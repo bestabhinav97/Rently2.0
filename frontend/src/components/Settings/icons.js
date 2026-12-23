@@ -20,5 +20,5 @@ export const ICONS = {
 export const NAV = [
   { id: "profile", label: "Profile", iconD: ICONS.user },
   { id: "security", label: "Security", iconD: ICONS.shield },
-  { id: "payment", label: "Payment Settings", iconD: ICONS.creditCard }, // New item
+  { id: "payment", label: "Payment settings", iconD: ICONS.creditCard }, // New item
 ];

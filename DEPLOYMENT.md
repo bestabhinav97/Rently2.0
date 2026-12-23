@@ -355,6 +355,26 @@ Do not reload Nginx for that check. Verify Shoply remains reachable after enabli
 the new virtual host and after Rently recreation. Do not put real tenant PII into
 a public demo; public landlord registration remains enabled.
 
+### Seed the recruiter demo
+
+The login page offers both demo roles once the fictional accounts exist. Run the
+seed once with the deployed backend image. Pass a JSON object with `landlord` and
+`tenant` passwords on standard input. Each password must satisfy the regular
+password policy and be used exclusively for this public demo.
+
+```bash
+read -rs -p 'Landlord demo password: ' demo_landlord; printf '\n'
+read -rs -p 'Tenant demo password: ' demo_tenant; printf '\n'
+printf '%s\0%s\0' "$demo_landlord" "$demo_tenant" |
+  dc exec -T backend node -e 'const [landlord, tenant] = require("node:fs").readFileSync(0, "utf8").split("\0"); process.stdout.write(JSON.stringify({landlord, tenant}));' |
+  dc exec -T backend node utils/seedDemo.js
+unset demo_landlord demo_tenant
+```
+
+The accounts are `landlord@demo.rently.example` and `tenant@demo.rently.example`.
+The seed adds fictional data in one transaction. Re-running it preserves existing
+demo records and passwords. Verify each role from a signed-out browser.
+
 ## 7. Backup and restore
 
 Back up Atlas plus **all three** file directories. Atlas tier/snapshot availability
@@ -442,6 +462,9 @@ commands. No central Nginx reload is needed. An image rollback does **not** undo
 database migrations or file deletions. If schemas/data are incompatible, enter
 maintenance and use the matching database/files backup with the previous images.
 Do not automatically restore old data over newer payments.
+
+After seeding the recruiter demo, use an image that enforces read-only demo
+access for any code-only rollback.
 
 For a failed initial virtual-host setup, remove only
 `$NGINX_HOME/sites-enabled/rently.conf`, run `nginx -t`, and reload the existing

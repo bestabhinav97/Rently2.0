@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
-import { ArrowLeft, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import auth from "../../api/auth";
 import AuthLayout from "../../components/auth/AuthLayout";
 import AuthField from "../../components/auth/AuthField";
@@ -31,5 +31,5 @@ export default function ForgotPassword() {
         onChange={e => { setEmail(e.target.value); setError(""); }} onBlur={() => setTouched(true)} error={touched && !emailValid(email) && "Enter a valid email address"} />
       <AuthSubmit busy={busy} loadingText="Requesting link...">Send reset link</AuthSubmit>
     </form>
-  </>}<NavLink className="auth-back" to="/login"><ArrowLeft size={15} />Back to login</NavLink></AuthLayout>;
+  </>}<NavLink className="auth-back" to="/login">Back to login</NavLink></AuthLayout>;
 }

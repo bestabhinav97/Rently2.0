@@ -13,7 +13,7 @@ export default function InfoSection({ room, tenant }) {
     <div className="tp-sections">
       {/* Space details */}
       <div className="tp-section">
-        <h2 className="tp-section-heading">Your Space</h2>
+        <h2 className="tp-section-heading">Your space</h2>
         <div className="tp-info-list">
           <div className="tp-info-row">
             <span className="tp-info-label">Room</span>
@@ -24,7 +24,7 @@ export default function InfoSection({ room, tenant }) {
             <span className="tp-status-badge">{room.roomStatus}</span>
           </div>
           <div className="tp-info-row">
-            <span className="tp-info-label">Monthly Rent</span>
+            <span className="tp-info-label">Monthly rent</span>
             <span className="tp-info-value tp-rent">
               {formatCurrency(room.roomRent)}
             </span>
@@ -44,7 +44,7 @@ export default function InfoSection({ room, tenant }) {
 
       {/* Contact Details */}
       <div className="tp-section">
-        <h2 className="tp-section-heading">Contact Info</h2>
+        <h2 className="tp-section-heading">Contact info</h2>
         <div className="tp-info-list">
           <div className="tp-info-row">
             <span className="tp-info-label">Email</span>

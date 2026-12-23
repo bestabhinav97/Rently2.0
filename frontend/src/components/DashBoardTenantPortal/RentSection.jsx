@@ -36,22 +36,6 @@ export default function RentSection({ rents, onPay, busy }) {
       {/* Paid summary */}
       {rentGroups.paid.length > 0 && (
         <div className="tp-paid-summary">
-          <svg viewBox="0 0 20 20" fill="none">
-            <circle
-              cx="10"
-              cy="10"
-              r="8"
-              stroke="currentColor"
-              strokeWidth="1.6"
-            />
-            <path
-              d="M6.5 10l2.5 2.5 4-4"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
           {rentGroups.paid.length} payment
           {rentGroups.paid.length > 1 ? "s" : ""} completed
         </div>

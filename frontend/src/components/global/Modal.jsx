@@ -34,7 +34,7 @@ export default function Modal({ isOpen, onClose, title, subtitle, className = ""
     };
   }, [isOpen]);
   if (!isOpen) return null;
-  return createPortal(<div className="modal-backdrop" onClick={onClose}>
+  return createPortal(<div className="modal-backdrop rental" onClick={onClose}>
     <div className={`modal-content ${className}`} ref={panel} role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined} aria-label={title ? undefined : "Dialog"} tabIndex={-1} onClick={event => event.stopPropagation()}>
       <div className="modal-header"><div><h2 id={titleId} className="modal-title">{title}</h2>{subtitle && <p className="modal-subtitle">{subtitle}</p>}</div><button type="button" className="modal-close-btn" onClick={onClose} aria-label="Close modal">&times;</button></div>
       <div className="modal-body">{children}</div>

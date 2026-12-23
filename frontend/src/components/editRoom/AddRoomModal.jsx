@@ -1,4 +1,3 @@
-import "./AddRoomModal.css";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import houseApi from "../../api/houseApi";
@@ -37,7 +36,7 @@ function AddRoomModal(props) {
       const res = await houseApi.addRoom(houseDetails._id, newRoomDetails);
 
       if (res.success) {
-        toast.success("Room Added Successfully");
+        toast.success("Room added successfully");
         addRoom(res.data);
         closeAddRoomModal();
       } else {
@@ -51,7 +50,7 @@ function AddRoomModal(props) {
   return (
     <form className="add-room-modal-form-body" onSubmit={handleSubmit}>
       <div className="form-group">
-        <label htmlFor="roomNumber">Room Number*</label>
+        <label htmlFor="roomNumber">Room number*</label>
         <input
           type="text" id="roomNumber"
           placeholder="Enter room number"
@@ -62,7 +61,7 @@ function AddRoomModal(props) {
       </div>
 
       <div className="form-group">
-        <label htmlFor="roomRent">Base Rent (INR)*</label>
+        <label htmlFor="roomRent">Base rent (INR)*</label>
         <input
           type="number" id="roomRent" step="0.01"
           placeholder="Enter base rent"
@@ -84,7 +83,7 @@ function AddRoomModal(props) {
       </div>
 
       <button type="submit" className="submit-room-btn" disabled={busy}>
-        Add Room
+        Add room
       </button>
     </form>
   );

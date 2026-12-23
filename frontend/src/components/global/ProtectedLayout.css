@@ -1,11 +1,5 @@
-.layout {
-  min-height: 100vh;
-}
-
-.mainContent,
-.client-layout {
-  margin-left: 220px; /* matches sidebar width */
-  min-height: 100vh;
-  width: calc(100% - 220px);
-  box-sizing: border-box;
+.layout { min-height: 100dvh; }
+.mainContent { margin-left: 220px; min-width: 0; }
+@media (max-width: 768px) {
+  .mainContent { margin-left: 0; }
 }

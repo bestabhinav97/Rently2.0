@@ -1,6 +1,8 @@
 import { request, json } from "./client";
 export default {
   login: details => request("/auth/login", json("POST", details)),
+  demoAvailability: () => request("/auth/demo"),
+  demoLogin: role => request("/auth/demo", json("POST", { role })),
   registerNew: details => request("/auth/register", json("POST", details)),
   logout: () => request("/auth/logout", json("POST")),
   authCheck: () => request("/auth/authCheck"),

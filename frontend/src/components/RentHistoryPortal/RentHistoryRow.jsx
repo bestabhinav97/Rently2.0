@@ -1,6 +1,6 @@
 import { API_BASE, request, json } from "../../api/client";
 import { useState } from "react";
-import StatusBadge from "./StatusBadge";
+import { ListRow, Status, Action } from "../global/RentalUI";
 import { MONTH_NAMES, formatDate } from "./formatters";
 import { formatCurrency } from "../../utils/currency";
 
@@ -24,14 +24,13 @@ function RentHistoryRow({ entry }) {
       : {};
 
   // Extract nested room and house data safely
-  const houseName = entry.snapshot?.houseName || record.houseId?.name || "Unknown Property";
+  const houseName = entry.snapshot?.houseName || record.houseId?.name || "Unknown property";
   const roomNumber = entry.snapshot?.roomNumber || record.roomId?.roomNumber;
   const locationDetails = roomNumber ? `${houseName} - Room ${roomNumber}` : houseName;
 
   // Date and period formatting
   const monthLabel = record.month ? MONTH_NAMES[record.month - 1] : null;
-  const period = monthLabel ? `${monthLabel} ${record.year}` : "Rent Payment";
-  const monthAbbrev = monthLabel ? monthLabel.slice(0, 3).toUpperCase() : "—";
+  const period = monthLabel ? `${monthLabel} ${record.year}` : "Rent payment";
 
   const status = paymentStatus;
 
@@ -92,149 +91,31 @@ function RentHistoryRow({ entry }) {
   };
 
   return (
-    <div
-      className="rent-history-row"
-      style={{
-        display: "flex",
-        alignItems: "center",
-        padding: "16px",
-        borderBottom: "1px solid #eee",
-      }}
-    >
-      {/* Month Icon Indicator */}
-      <div className="rent-history-period-icon">{monthAbbrev}</div>
-
-      {/* Core Payment & Location Information */}
-      <div
-        className="rent-history-info"
-        style={{ flex: 1, marginLeft: "16px" }}
-      >
-        <div
-          className="rent-history-period"
-          style={{ fontWeight: "600", fontSize: "1rem" }}
-        >
-          {period}
-        </div>
-        <div
-          className="rent-history-meta"
-          style={{ color: "#666", fontSize: "0.85rem", marginTop: "4px" }}
-        >
-          <div>{locationDetails}</div>
-          {record.dueDate && (
-            <span style={{ fontSize: "0.8rem", color: "#888" }}>
-              Due: {formatDate(record.dueDate)}
-            </span>
-          )}
-        </div>
+    <ListRow as="article" className="rent-ledger-row">
+      <div>
+        <h2>{locationDetails}</h2><p>Rent for {period}</p>
+        {record.dueDate && <small>Due {formatDate(record.dueDate)}</small>}
       </div>
-
-      {/* Transaction Details (Stripe & Receipt Info) */}
-      <div
-        className="rent-history-transaction"
-        style={{
-          flex: 1,
-          textAlign: "left",
-          fontSize: "0.85rem",
-          color: "#666",
-        }}
-      >
-        {shortStripeId && (
-          <div
-            onClick={handleCopyId}
-            title="Click to copy full ID"
-            style={{
-              fontFamily: "monospace",
-              cursor: "pointer",
-              display: "inline-block",
-              background: "#f5f5f5",
-              padding: "2px 6px",
-              borderRadius: "4px",
-              border: "1px solid #e0e0e0",
-            }}
-          >
-            <span style={{ color: "#777" }}>TXID:</span>{" "}
-            {copied ? "Copied! ✅" : shortStripeId}
-          </div>
-        )}
-        <div
-          className="rent-history-amount-meta"
-          style={{ fontSize: "0.8rem", color: "#888", marginTop: "4px" }}
-        >
-          {paymentStatus !== "succeeded" ? "Not collected" : `${entry.method === "manual" ? "Recorded by landlord" : "Paid"}: ${formatDate(entry.paidAt)}`}
-        </div>
+      <div>
+        {shortStripeId && <Action onClick={handleCopyId} title="Copy transaction ID">{copied ? "Copied" : shortStripeId}</Action>}
+        <small>{status !== "succeeded" ? "Not collected" : (entry.method === "manual" ? "Recorded by landlord " : "Paid ") + formatDate(entry.paidAt)}</small>
       </div>
-
-      {/* Financial Amount */}
-      <div
-        className="rent-history-amount"
-        style={{ textAlign: "right", marginRight: "20px" }}
-      >
-        <div
-          className="rent-history-amount-value"
-          style={{ fontWeight: "bold", fontSize: "1.1rem", color: "#111" }}
-        >
-          {formatCurrency(entry.amount, entry.currency)}
-        </div>
+      <div className="rent-ledger-amount">
+        <strong>{formatCurrency(entry.amount, entry.currency)}</strong>
+        <Status value={status}>{status === "succeeded" ? "Paid" : undefined}</Status>
       </div>
-
-      {/* Status Badge & Download Button Action Area */}
-      <div
-        className="rent-history-actions"
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "12px",
-          minWidth: "150px",
-          justifyContent: "flex-end",
-        }}
-      >
-        <StatusBadge status={status} />
+      <div className="row-actions">
         {error && <span role="alert">{error}</span>}
-        {paymentStatus === "pending" && entry.stripeSessionId && <><button disabled={busy} onClick={() => reconcile()}>Refresh status</button><button disabled={busy} onClick={() => reconcile(true)}>Cancel checkout</button></>}
-
-        <button
-          disabled={paymentStatus !== "succeeded"} onClick={handleDownload}
-          title={paymentStatus === "succeeded" ? "Download receipt" : "Receipt available after payment completes"}
-          style={{
-            background: "#ffffff",
-            border: "1px solid #ccc",
-            borderRadius: "4px",
-            padding: "6px 10px",
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: "0.85rem",
-            color: "#333",
-            transition: "all 0.2s",
-          }}
-          onMouseOver={(e) =>
-            (e.currentTarget.style.backgroundColor = "#f0f0f0")
-          }
-          onMouseOut={(e) =>
-            (e.currentTarget.style.backgroundColor = "#ffffff")
-          }
-        >
-          {/* Simple Inline Download Icon (SVG) */}
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            style={{ marginRight: "4px" }}
-          >
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
+        {status === "pending" && entry.stripeSessionId && <>
+          <Action disabled={busy} onClick={() => reconcile()}>Refresh status</Action>
+          <Action disabled={busy} onClick={() => reconcile(true)}>Cancel checkout</Action>
+        </>}
+        <Action disabled={status !== "succeeded"} onClick={handleDownload}
+          title={status === "succeeded" ? "Download receipt" : "Receipt available after payment completes"}>
           Invoice
-        </button>
+        </Action>
       </div>
-    </div>
+    </ListRow>
   );
 }
 

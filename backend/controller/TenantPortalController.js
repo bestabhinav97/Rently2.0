@@ -3,6 +3,7 @@ const Room = require("../model/room.js");
 const House = require("../model/house.js");
 const { serializeRent } = require("../utils/rentSchedule");
 const Rent = require("../model/rentPayment.js");
+const User = require("../model/user.js");
 
 module.exports.getTenantResidentInfo = async (req, res, next) => {
   try {
@@ -50,7 +51,9 @@ module.exports.claimInvite = async (req,res,next) => {
     await mongoose.connection.transaction(async () => {
       if (await Tenant.exists({tenantUserId:req.userId,status:{$ne:"moved-out"}})) throw httpError(409,"You already have an active tenancy");
       const record = await Tenant.findOneAndUpdate({inviteToken:inviteCode.trim().toUpperCase(),email:req.user.email,tenantUserId:null,status:{$ne:"moved-out"}},{$set:{tenantUserId:req.userId}},{returnDocument:"after"});
-      if (!record) throw httpError(400,"Invalid or used invitation. Use the email address your landlord invited.");
+      if (!record || await User.exists({ _id: record.landlordId, isDemo: true })) {
+        throw httpError(400,"Invalid or used invitation. Use the email address your landlord invited.");
+      }
     });
     res.json({success:true,message:"Your tenancy is now linked"});
   } catch(error) { next(error); }

@@ -1,89 +1,32 @@
-.modal-backdrop {
+.modal-backdrop.rental {
   position: fixed;
   inset: 0;
-
   display: flex;
   justify-content: center;
   align-items: center;
-
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(8px);
-
+  background: rgb(28 27 26 / 35%);
   z-index: 9999;
 }
-
 .modal-content {
+  width: min(580px, 96vw);
+  max-height: 94dvh;
+  overflow: auto;
   background: white;
-  border-radius: 10px;
-  padding: 1.5rem;
-
-  width: 1200px;
-  max-width: 120vw;
-
-  max-height: 90vh;
-  overflow-y: auto;
+  border-radius: var(--surface-radius);
+  padding: clamp(18px, 3vw, 32px);
+  overflow-wrap: anywhere;
 }
+.modal-content:focus { outline: none; }
+.modal-content:is(.property-management-modal, :has(.room-document-preview)) { width: min(1060px, 96vw); }
+.modal-header { display: flex; justify-content: space-between; gap: 12px; align-items: start; margin-bottom: 24px; }
+.modal-close-btn { flex: none; width: 42px; height: 42px; background: var(--panel); border-radius: 50%; font-size: 24px; }
+.modal-subtitle { color: var(--muted); }
+.modal-content.request-panel { margin-left: auto; height: 100dvh; max-height: none; width: min(100%, 560px); border-radius: 12px 0 0 12px; }
+.modal-form, .form-field, .form-group, .ledger-form, .add-room-modal-form-body, .addTenantModalBody form { display: grid; gap: 12px; }
+.form-field, .form-group { gap: 6px; }
+.radio-group, .label-row { display: flex; gap: 12px; }
+.radio-option { display: flex; align-items: center; gap: 6px; padding-block: 8px; }
+.help-icon { cursor: help; }
+.help-tooltip { font-size: 14px; color: var(--muted); }
 
-/* =========================
-   MODAL HEADER
-========================= */
-
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  padding: 0 0 18px;
-  margin-bottom: 24px;
-
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.modal-title {
-  margin: 0;
-
-  font-size: 1.35rem;
-  font-weight: 700;
-
-  color: var(--color-text-primary);
-
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-/* =========================
-   CLOSE BUTTON
-========================= */
-
-.modal-close-btn {
-  width: 40px;
-  height: 40px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border: none;
-  border-radius: 12px;
-
-  background: transparent;
-
-  color: var(--color-text-muted);
-  font-size: 1.6rem;
-  line-height: 1;
-
-  cursor: pointer;
-
-  transition: all 0.25s ease;
-}
-
-.modal-close-btn:hover {
-  background: rgba(102, 82, 200, 0.08);
-  color: var(--color-primary);
-
-  transform: rotate(90deg);
-}
-
-.modal-close-btn:active {
-  transform: rotate(90deg) scale(0.95);
-}
+.modal-body, .modal-header > div, .property-row, .search-wrap { min-width: 0; }

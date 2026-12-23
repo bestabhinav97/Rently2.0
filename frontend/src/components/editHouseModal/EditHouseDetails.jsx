@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Building2, House, Pencil, SlidersHorizontal, Check, X } from "lucide-react";
 import { toast } from "react-toastify";
 import houseApi from "../../api/houseApi";
-import "./EditHouseDetails.css";
 
 export default function EditHouseDetails({ houseDetails, editHouseField }) {
   const [editing, setEditing] = useState("");
@@ -23,7 +22,7 @@ export default function EditHouseDetails({ houseDetails, editHouseField }) {
     setBusy(false);
   }
   return <section className="edit-house-details" aria-busy={busy}>
-    <div className="surface-heading"><span><SlidersHorizontal size={18} /></span><div><h2>Property details</h2><p>Keep the essentials up to date.</p></div></div>
+    <div className="surface-heading"><span><SlidersHorizontal size={18} /></span><div><h2>Property details</h2></div></div>
     {Object.entries(labels).map(([field, label]) => <div key={field} className="property-detail-row">
       {editing === field ? <form onSubmit={e => { e.preventDefault(); save(field, draft); }} className="property-inline-form">
         <label htmlFor={`property-edit-${field}`}>{label}</label>

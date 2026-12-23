@@ -1,0 +1,135 @@
+@font-face {
+  font-family: Figtree;
+  src: url("/figtree.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+:root {
+  --toastify-toast-shadow: none;
+  --toastify-font-family: Figtree, sans-serif;
+  --toastify-color-progress-light: var(--green);
+  --small: 14px;
+  --body: 16px;
+  --heading: 22px;
+  --title: clamp(30px, 3vw, 42px);
+  --gap: 12px;
+  --section: 32px;
+  --row: 16px;
+  --brand-border: var(--line);
+  --brand-accent: var(--green);
+  --brand-soft: var(--panel);
+  --color-bg-input: var(--panel);
+  --color-text-secondary: var(--muted);
+  --brand-primary: var(--green);
+  --brand-hover: var(--green);
+  --color-border: var(--line);
+  --color-text-muted: var(--muted);
+  --color-text-primary: var(--ink);
+  --paper: #fff;
+  --panel: #f6f5f3;
+  --ink: #1c1b1a;
+  --muted: #6b6762;
+  --line: #e5e3df;
+  --green: #1e5b45;
+  --overdue: #b1362d;
+  --partial: #996000;
+  --control-radius: 8px;
+  --surface-radius: 12px;
+}
+.rental {
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 var(--body)/1.45 Figtree, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.rental :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.rental :is(input, select, textarea, table) { border-radius: var(--control-radius); }
+.rental :is(img, dialog, .soft-panel) { border-radius: var(--surface-radius); }
+.rental .soft-panel { background: var(--panel); }
+.rental .primary-action {
+  background: var(--green);
+  color: white;
+  padding: 11px 22px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.rental .text-link { color: var(--green); font-weight: 600; text-underline-offset: 4px; }
+.rental .page-title { font-size: var(--title); line-height: 1.15; letter-spacing: -.04em; font-weight: 700; }
+.rental h2 { font-size: var(--heading); line-height: 1.25; letter-spacing: -.025em; font-weight: 650; }
+.rental .initials {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  background: var(--panel);
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 600;
+}
+.rental svg { stroke-width: 1.65; }
+
+.rental :is(h1, h2, h3, button, p, a, label, td, dd, li, strong, small) { overflow-wrap: anywhere; }
+.rental :is(h1, h2, h3) { color: var(--ink); }
+.rental h1 { font-size: var(--title); letter-spacing: -.04em; line-height: 1.15; }
+.rental :is(small, label) { font-size: var(--small); }
+.rental label { font-weight: 600; }
+.rental :is(input:not([type=radio],[type=checkbox],[type=file]), textarea, select) {
+  width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px;
+  color: var(--ink); background: white; border: 1px solid var(--line);
+  font-size: var(--body); font-weight: 400; border-radius: var(--control-radius);
+}
+.rental input { accent-color: var(--green); }
+.rental :is(select, input, textarea):focus { border-color: var(--green); outline: 2px solid var(--green); outline-offset: 1px; }
+.rental :is(label, .s-field, .form-field, .form-group):not(.radio-option) { display: grid; gap: 6px; min-width: 0; }
+.rental :is(.action-primary, .action-secondary, .quiet-action, .primary-action, .modal-submit-btn, .btn.primary, .auth-submit, .auth-secondary, .s-btn, .room-option-btn, .submit-room-btn, .submit-btn, .generate-btn, .manage-room-btn, .tp-pay-btn, .action-danger, .room-documents-upload-button, .page-state button) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px;
+  border-radius: 999px; min-height: 42px; border: 1px solid var(--line); background: white;
+  font: 600 15px/1.35 Figtree, sans-serif; color: var(--green); text-decoration: none;
+}
+.rental :is(.primary-action, .action-primary, .auth-submit, .btn.primary, .modal-submit-btn, .s-btn--primary, .room-option-btn, .submit-btn, .submit-room-btn, .generate-btn, .tp-rent-card:nth-child(2) .tp-pay-btn) {
+  color: white; background: var(--green); border-color: var(--green);
+}
+.rental .quiet-action.text-link { padding: 0; border: 0; text-decoration: underline; }
+.rental :is(.quiet-action, .action-secondary, .auth-secondary):hover { background: var(--panel); }
+.list-row { display: grid; align-items: center; gap: var(--gap); padding-block: var(--row); border-bottom: 1px solid var(--line); }
+.rental .list-row h2 { font-size: 17px; letter-spacing: -.01em; }
+.list-row p, .rent-status { font-size: var(--small); }
+.rent-status { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-weight: 600; }
+.rent-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.rent-status:is([data-status=paid],[data-status=succeeded],[data-status=resolved],[data-status=in-progress]) { color: var(--green); }
+.rent-status[data-status=overdue] { color: var(--overdue); }
+.rent-status[data-status=partial] { color: var(--partial); }
+.row-actions, .filter-tabs, .s-nav, .room-manager-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap); }
+.filter-tabs, .s-nav { border-bottom: 1px solid var(--line); }
+:is(.filter-tabs, .s-nav) button { padding: 10px; color: var(--muted); border-bottom: 2px solid transparent; }
+:is(.filter-tabs, .s-nav) [aria-pressed=true] { border-color: var(--green); color: var(--green); font-weight: 650; }
+.rental table { width: 100%; border-spacing: 0; }
+.rental th { background: var(--panel); text-align: left; font-weight: 600; font-size: var(--small); }
+.rental th:first-child { border-radius: 8px 0 0 8px; }
+.rental th:last-child { border-radius: 0 8px 8px 0; }
+.rental :is(td, th) { padding: 14px 12px; }
+.rental td { border-bottom: 1px solid var(--line); }
+.rental :is(.page-state, .ledger-empty, .emptyState, .empty-state-text, .dashboard-card > [role=status], .properties-container > [role=status]:not(.properties-results), [role=alert]) {
+  padding: 20px; background: var(--panel); color: var(--ink); border-radius: var(--control-radius); margin-block: 20px;
+}
+.rental [role=alert] { border-left: 3px solid var(--ink); }
+.rental [role=alert] button { margin-left: 10px; font-weight: 600; color: var(--green); }
+.rental .summary-line { color: var(--ink); margin-block: 16px; }
+.rental .dashboard-card h1 { margin-top: 32px; }
+.rental .rent-heading { flex-wrap: wrap; }
+.rental .rent-heading > * { min-width: 0; }
+.rental .rent-page { overflow-wrap: anywhere; }
+.rental .rent-page .rent-portfolio { align-items: start; }
+.rental .rent-heading .row-actions { margin-left: auto; }
+@media(max-width: 768px) {
+  :root { --section: 24px; --gap: 10px; }
+  .rental .ledger-filters :is(input, select) { font-size: 16px; }
+}
+
+.rental .filterSection label, .tp-type-badge { flex: none; }
+.tp-type-badge::first-letter, .tp-status-badge::first-letter { text-transform: uppercase; }
+
+@media (max-width: 768px) {
+  .rent-home .app-sidebar--tenant nav ul { grid-template-columns: repeat(2, 1fr); }
+}

@@ -1,42 +1,26 @@
-
-function RecentTenants({ tenants }) {
-  const recentTenants = [...tenants]
+import { ListRow } from "../global/RentalUI";
+export default function RecentTenants({ tenants }) {
+  const recent = [...tenants]
     .sort((a, b) => new Date(b.moveInDate) - new Date(a.moveInDate))
     .slice(0, 5);
 
   return (
-    <div className="dashboard-card">
-      <h2 className="section-title">Recent Tenants</h2>
-      {recentTenants.length === 0 ? (
-        <p className="empty-state-text">No tenants yet</p>
-      ) : (
-        <div className="recent-tenants-list">
-          {recentTenants.map((tenant) => (
-            <div key={tenant._id} className="recent-tenant-row">
-              <div className="tenant-avatar">
-                {tenant.firstName?.[0]}
-                {tenant.lastName?.[0]}
-              </div>
-              <div className="tenant-info">
-                <div className="tenant-full-name">
-                  {tenant.firstName} {tenant.lastName}
-                </div>
-                <div className="tenant-meta">
-                  {tenant.houseId?.name} · Room {tenant.roomId?.roomNumber}
-                </div>
-              </div>
-              <div className="tenant-move-in-date">
-                {new Date(tenant.moveInDate).toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                })}
-              </div>
-            </div>
+    <section className="rent-recent">
+      <h2>Recent tenants</h2>
+      {!recent.length ? <p>No tenants yet</p> : (
+        <ul>
+          {recent.map(tenant => (
+            <ListRow key={tenant._id}>
+              <span className="initials" aria-hidden="true">{tenant.firstName?.[0]}{tenant.lastName?.[0]}</span>
+              <strong>{tenant.firstName} {tenant.lastName}</strong>
+              <span>{tenant.houseId?.name} · Room {tenant.roomId?.roomNumber}</span>
+              <time dateTime={tenant.moveInDate}>
+                Moved in {new Date(tenant.moveInDate).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+              </time>
+            </ListRow>
           ))}
-        </div>
+        </ul>
       )}
-    </div>
+    </section>
   );
 }
-
-export default RecentTenants;

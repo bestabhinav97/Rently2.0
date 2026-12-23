@@ -29,19 +29,19 @@ export default function RegisterForm() {
     else { setError(result.message); setBusy(false); }
   }
   return <>
-    <div className="auth-form-header"><h1>Create your account</h1><p>A little less paperwork. A little more clarity.</p></div>
+    <div className="auth-form-header"><h1>Create your account</h1></div>
     <form className="auth-form" onSubmit={submit} noValidate aria-busy={busy}>
       {error && <p className="auth-notice" role="alert">{error}</p>}
       <fieldset disabled={busy}>
         <div className="auth-name-row">
-          <AuthField id="firstName" label="First Name" autoComplete="given-name" placeholder="First name" required {...field("firstName")} />
-          <AuthField id="lastName" label="Last Name" autoComplete="family-name" placeholder="Last name" required {...field("lastName")} />
+          <AuthField id="firstName" label="First name" autoComplete="given-name" placeholder="First name" required {...field("firstName")} />
+          <AuthField id="lastName" label="Last name" autoComplete="family-name" placeholder="Last name" required {...field("lastName")} />
         </div>
         <AuthField id="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com" required {...field("email")} />
         <AuthField id="password" label="Password" type="password" autoComplete="new-password" placeholder="Create a password" hint={passwordHint} required {...field("password")} />
-        <AuthField id="confirmPassword" label="Confirm Password" type="password" autoComplete="new-password" placeholder="Repeat your password" required {...field("confirmPassword")} />
-        <div className="auth-divider">INVITED AS A TENANT?</div>
-        <div className="auth-invite"><AuthField id="inviteCode" label="Invite Code (optional)" autoComplete="off" placeholder="Enter your invitation code"
+        <AuthField id="confirmPassword" label="Confirm password" type="password" autoComplete="new-password" placeholder="Repeat your password" required {...field("confirmPassword")} />
+        <div className="auth-divider">Invited as a tenant?</div>
+        <div className="auth-invite"><AuthField id="inviteCode" label="Invite code (optional)" autoComplete="off" placeholder="Enter your invitation code"
           hint="Use the code and email your landlord shared. Leave blank to create a landlord account." {...field("inviteCode")} /></div>
       </fieldset>
       <AuthSubmit busy={busy} loadingText="Creating account...">Create account</AuthSubmit>

@@ -19,6 +19,55 @@ const makeClient = () => {
 const register = (client, email, inviteCode) => client("/auth/register", "POST", { firstName:"Test",lastName:"Person",email,password:"Password123!",inviteCode });
 const login = (client, email, password = "Password123!") => client("/auth/login","POST",{email,password});
 
+test("Recruiter demo provides both roles with seeded data and protects the shared accounts", async () => {
+  const landlord = makeClient(), tenant = makeClient(), visitor = makeClient();
+  const seed = require("../utils/seedDemo");
+  const { emails } = require("../utils/demoAccounts");
+  const passwords = { landlord: "DemoLandlord123!", tenant: "DemoTenant123!" };
+
+  assert.equal((await visitor("/auth/demo")).data.enabled, false);
+  assert.equal((await visitor("/auth/demo", "POST", { role: "admin" })).status, 400);
+  assert.equal((await visitor("/auth/demo", "POST", { role: "landlord" })).status, 503);
+  assert.equal(await seed(passwords), true);
+  assert.equal(await seed(passwords), false);
+  assert.equal((await visitor("/auth/demo")).data.enabled, true);
+
+  const ownerSession = await landlord("/auth/demo", "POST", { role: "landlord", email: emails.tenant });
+  assert.equal(ownerSession.data.data.email, emails.landlord);
+  assert.equal(ownerSession.data.data.password, undefined);
+  const houses = (await landlord("/house/getHouse")).data.data;
+  assert.equal(houses.length, 3);
+  assert.equal((await landlord("/house/getRoom", "POST", { houseId: houses[0]._id })).status, 200);
+  assert.equal((await landlord(`/house/deleteHouse/${houses[0]._id}`, "DELETE")).status, 403);
+  assert.ok((await landlord("/users/getRentHistory?page=1")).data.pagination.total > 0);
+
+  assert.equal((await tenant("/auth/demo", "POST", { role: "tenant" })).data.data.role, "tenant");
+  const resident = (await tenant("/portal/getTenantResidentInfo")).data;
+  assert.equal(resident.house.name, "Jacaranda Court");
+  assert.ok(resident.rents.some(bill => bill.status === "partial"));
+  const requests = (await tenant("/maintenance")).data;
+  assert.deepEqual(requests.summary, { open: 1, "in-progress": 1, resolved: 1 });
+  assert.equal((await tenant("/maintenance", "POST", {})).status, 403);
+  assert.equal((await tenant("/payments/pay-rent", "POST", {})).status, 403);
+  assert.equal((await tenant("/house/getHouse")).status, 403);
+
+  const unclaimed = await mongoose.model("tenant").findOne({ landlordId: ownerSession.data.data._id, tenantUserId: null });
+  assert.equal((await register(visitor, unclaimed.email, unclaimed.inviteToken)).status, 400);
+  await mongoose.model("user").create({
+    firstName: "Former", lastName: "Tenant", email: unclaimed.email,
+    password: "Password123!", role: "tenant",
+  });
+  await login(visitor, unclaimed.email);
+  assert.equal((await visitor("/portal/claim-invite", "POST", { inviteCode: unclaimed.inviteToken })).status, 400);
+  assert.equal((await mongoose.model("tenant").findById(unclaimed._id)).tenantUserId, null);
+  assert.equal((await visitor("/portal/getTenantResidentInfo")).data.tenant, null);
+
+  assert.equal((await landlord("/auth/logout", "POST")).status, 200);
+  assert.equal((await login(landlord, emails.landlord, passwords.landlord)).status, 200);
+  assert.equal((await landlord("/house/addHouse", "POST", {})).status, 403);
+  assert.equal((await login(tenant, emails.tenant, passwords.tenant)).status, 200);
+});
+
 test("Maintenance requests connect tenants and landlords, protect photos and preserve moved-out history", async () => {
   const owner = makeClient(), renter = makeClient(), outsider = makeClient(), anonymous = makeClient();
   await register(owner, "maintenance.owner@example.com"); await login(owner, "maintenance.owner@example.com");

@@ -1,120 +1,18 @@
-import React, { useMemo } from "react";
 import { formatCurrency } from "../../utils/currency";
 
-function StatCard({ icon, number, label, subText, wide }) {
-  return (
-    <div className={`stat-card ${wide ? "stat-card-wide" : ""}`}>
-      <div className="stat-card-icon">{icon}</div>
-      <div className="stat-card-body">
-        <div className="stat-card-number">{number}</div>
-        <div className="stat-card-label">{label}</div>
-        {subText && <div className="stat-card-sub">{subText}</div>}
-      </div>
-    </div>
-  );
-}
-
-function StatsGrid({ housesCount, rooms, tenantsCount, rentStats, currency }) {
-  const {
-    totalRooms,
-    occupiedRooms,
-    vacantRooms,
-    occupancyRate,
-    totalPotentialRent,
-    occupiedRentValue,
-  } = useMemo(() => {
-    const totalRooms = rooms.length;
-
-    const occupiedRooms = rooms.filter(
-      (room) => room.roomStatus === "occupied",
-    ).length;
-
-    const vacantRooms = rooms.filter(
-      (room) => room.roomStatus === "vacant",
-    ).length;
-
-    const totalPotentialRent = rooms.reduce(
-      (sum, room) => sum + (room.roomRent || 0),
-      0,
-    );
-
-    const occupiedRentValue = rooms
-      .filter((room) => room.roomStatus === "occupied")
-      .reduce((sum, room) => sum + (room.roomRent || 0), 0);
-
-    const occupancyRate =
-      totalRooms > 0 ? Math.round((occupiedRooms / totalRooms) * 100) : 0;
-
-    return {
-      totalRooms,
-      occupiedRooms,
-      vacantRooms,
-      occupancyRate,
-      totalPotentialRent,
-      occupiedRentValue,
-    };
-  }, [rooms]);
-
-  const collectionRate = useMemo(
-    () =>
-      rentStats?.totalRent > 0
-        ? Math.round((rentStats.totalPaid / rentStats.totalRent) * 100)
-        : 0,
-    [rentStats],
-  );
+export default function StatsGrid({ housesCount, rooms, tenantsCount }) {
+  const occupied = rooms.filter(room => room.roomStatus === "occupied");
+  const vacant = rooms.filter(room => room.roomStatus === "vacant").length;
+  const occupancy = rooms.length ? Math.round(occupied.length / rooms.length * 100) : 0;
+  const rent = list => formatCurrency(list.reduce((sum, room) => sum + (room.roomRent || 0), 0));
 
   return (
-    <div className="stats-grid">
-      <StatCard
-        icon={<span className="stat-icon-purple">🏡</span>}
-        number={housesCount}
-        label="Properties"
-      />
-
-      <StatCard
-        icon={<span className="stat-icon-cyan">🔲</span>}
-        number={totalRooms}
-        label="Total Rooms"
-        subText={`${vacantRooms} vacant`}
-      />
-
-      <StatCard
-        icon={<span className="stat-icon-green">👥</span>}
-        number={tenantsCount}
-        label="Tenants"
-        subText={`${occupiedRooms} rooms occupied`}
-      />
-
-      <StatCard
-        icon={<span className="stat-icon-orange">📅</span>}
-        number={`${occupancyRate}%`}
-        label="Occupancy"
-        subText={`${occupiedRooms} of ${totalRooms} rooms`}
-      />
-
-      <StatCard
-        wide
-        icon={<span className="stat-icon-purple">💵</span>}
-        number={`${collectionRate}%`}
-        label="Collection Rate"
-        subText={`${formatCurrency(
-          rentStats?.totalPaid,
-          currency,
-        )} of ${formatCurrency(rentStats?.totalRent, currency)}`}
-      />
-
-      <StatCard
-        wide
-        icon={<span className="stat-icon-cyan">📊</span>}
-        number={formatCurrency(occupiedRentValue, currency)}
-        label="Monthly Rent Value"
-        subText={`${formatCurrency(
-          totalPotentialRent,
-          currency,
-        )} potential (${totalRooms} rooms)`}
-      />
-    </div>
+    <dl className="stats-grid rent-portfolio">
+      <div><dt>Properties</dt><dd>{housesCount}</dd></div>
+      <div><dt>Rooms</dt><dd>{rooms.length} <small>{vacant} vacant</small></dd></div>
+      <div><dt>Tenants</dt><dd>{tenantsCount}</dd></div>
+      <div><dt>Occupancy</dt><dd>{occupancy}% <small>{occupied.length} of {rooms.length} rooms</small></dd></div>
+      <div><dt>Monthly rent</dt><dd>{rent(occupied)} <small>{rent(rooms)} potential</small></dd></div>
+    </dl>
   );
 }
-
-export default React.memo(StatsGrid);

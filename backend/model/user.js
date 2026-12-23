@@ -35,6 +35,7 @@ const userSchema = new mongoose.Schema({
     default: "landlord",
   },
   needsTutorial: { type: Boolean, default: true },
+  isDemo: { type: Boolean, default: false },
   stripeAccountId: { type: String, default: null },
   stripeOnboarded: { type: Boolean, default: false },
   sessionVersion: { type: Number, default: 0 },
