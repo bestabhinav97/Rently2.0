@@ -12,3 +12,11 @@ backend/storage/room-documents/
 backend/storage/maintenance/
 frontend/public/pdf-assets/
 .test-data/
+
+# Local reports and archives
+/.archify/
+/CHANGES_MADE.md
+/CODE_REVIEW
+/PROJECT_REVIEW.md
+/documentation
+/frontend.zip

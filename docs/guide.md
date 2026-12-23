@@ -160,7 +160,7 @@ database. First run may download MongoDB and Chromium. Windows PowerShell users 
 
 ## Production configuration
 For the two-container Ubuntu VPS setup behind an existing central Nginx proxy,
-see [DEPLOYMENT.md](../DEPLOYMENT.md). It includes production Docker images,
+see [DEPLOYMENT.md](DEPLOYMENT.md). It includes production Docker images,
 `compose.prod.yaml`, environment setup, upload migration, HTTPS, backups and rollback.
 
 Serve the frontend build with SPA history fallback. Use HTTPS, a stable randomly generated
@@ -175,4 +175,4 @@ In-memory auth rate limits are per API process; distributed hosting needs a shar
 at the gateway. Application receipts are payment acknowledgments, not tax invoices.
 
 Build, local tests and dependency audits do not substitute for deployment, backup,
-provider-account or real Stripe verification. See `PROJECT_REVIEW.md` for the repair report.
+provider-account or real Stripe verification.

@@ -33,4 +33,4 @@ The React and Vite frontend talks to an Express API backed by MongoDB and Mongoo
 
 Run `npm test` in `backend`. In `frontend`, run `npm run lint` and `npm run build`. Install Chromium once with `npm run test:e2e:install`, then run `npm run test:e2e` for the Playwright suite.
 
-[Developer guide](docs/guide.md) · [Docker deployment](DEPLOYMENT.md) · [Design guidelines](DESIGN.md)
+[Developer guide](docs/guide.md) · [Docker deployment](docs/DEPLOYMENT.md) · [Design guidelines](docs/DESIGN.md)
